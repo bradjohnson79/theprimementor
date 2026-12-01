@@ -161,6 +161,7 @@ export default function RootLayout() {
     || location.pathname === EMAIL_SESSION_LANDING_PATH
     || location.pathname === PAST_LIFE_AKASHIC_LANDING_PATH
     || location.pathname.startsWith("/order/")
+    || location.pathname.startsWith("/intake/")
     || location.pathname.startsWith("/express/")
 
   useUserSync();
