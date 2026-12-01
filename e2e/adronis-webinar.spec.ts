@@ -23,6 +23,10 @@ test.describe("Star Family public pages are retired", () => {
     await openHomepage(page);
     await expect(page.getByRole("heading", { name: "Adronis: The Higher Self Intensive" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Register — $19.99 CAD" }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Register — $19.99 CAD" }).first().click();
+    await expect(page.getByRole("dialog", { name: "Continue as guest" })).toBeVisible();
+    await expect(page.getByText("No account needed.")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("#star-family-communion")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Explore Star Initiation" })).toBeVisible();
     await expect(page.locator("#star-initiation")).toHaveCount(0);

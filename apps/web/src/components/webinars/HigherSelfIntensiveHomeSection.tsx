@@ -3,17 +3,14 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH,
   HIGHER_SELF_INTENSIVE_CHECKOUT_PATH,
   HIGHER_SELF_INTENSIVE_EVENT_ID,
   HIGHER_SELF_INTENSIVE_HOME_HIGHLIGHTS,
   HIGHER_SELF_INTENSIVE_THANK_YOU_PATH,
-  HIGHER_SELF_INTENSIVE_TITLE,
   getHigherSelfIntensivePublicCatalog,
 } from "@wisdom/utils";
-import AdronisWebinarCheckoutButton from "./AdronisWebinarCheckoutButton";
+import HigherSelfIntensiveRegisterButton, { HIGHER_SELF_GUEST_NOTE } from "./HigherSelfIntensiveRegisterButton";
 import { trackEventOnce } from "../../lib/analytics";
-import { PURCHASE_REASSURANCE } from "../../lib/purchaseReassurance";
 import { fetchPublicWebinar, fetchWebinarMe, type WebinarPublicCatalog } from "../../lib/webinarApi";
 
 const CTA_CLASS = "inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#D7B454] to-[#F2D88A] px-6 py-3 text-sm font-semibold text-[#07111C] shadow-[0_18px_45px_rgba(215,180,84,0.18)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-auto";
@@ -23,7 +20,6 @@ export default function HigherSelfIntensiveHomeSection() {
   const reduceMotion = useReducedMotion();
   const [catalog, setCatalog] = useState<WebinarPublicCatalog>(getHigherSelfIntensivePublicCatalog);
   const [owned, setOwned] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,33 +112,15 @@ export default function HigherSelfIntensiveHomeSection() {
           <div className="space-y-3">
             <div className="flex flex-col gap-3 sm:flex-row">
               {owned ? (
-                <AdronisWebinarCheckoutButton
-                  source="home_higher_self_intensive"
-                  eventId={HIGHER_SELF_INTENSIVE_EVENT_ID}
-                  title={HIGHER_SELF_INTENSIVE_TITLE}
-                  autocheckoutPath={HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH}
-                  thankYouPath={HIGHER_SELF_INTENSIVE_THANK_YOU_PATH}
-                  owned={owned}
-                  registrationOpen={catalog.registrationOpen}
-                  onError={setError}
-                  className={CTA_CLASS}
-                >
+                <Link to={HIGHER_SELF_INTENSIVE_THANK_YOU_PATH} className={CTA_CLASS}>
                   Access Webinar Registration
-                </AdronisWebinarCheckoutButton>
+                </Link>
               ) : (
-                <AdronisWebinarCheckoutButton
-                  source="home_higher_self_intensive"
-                  eventId={HIGHER_SELF_INTENSIVE_EVENT_ID}
-                  title={HIGHER_SELF_INTENSIVE_TITLE}
-                  autocheckoutPath={HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH}
-                  thankYouPath={HIGHER_SELF_INTENSIVE_THANK_YOU_PATH}
-                  owned={owned}
-                  registrationOpen={catalog.registrationOpen}
-                  onError={setError}
+                <HigherSelfIntensiveRegisterButton
                   className={CTA_CLASS}
-                >
-                  {`Register — ${catalog.displayPrice}`}
-                </AdronisWebinarCheckoutButton>
+                  label={`Register — ${catalog.displayPrice}`}
+                  priceLabel={catalog.displayPrice}
+                />
               )}
               <Link
                 to={HIGHER_SELF_INTENSIVE_CHECKOUT_PATH}
@@ -151,8 +129,7 @@ export default function HigherSelfIntensiveHomeSection() {
                 Event details
               </Link>
             </div>
-            {!owned ? <p className="text-sm text-white/55">{PURCHASE_REASSURANCE}</p> : null}
-            {error ? <p className="text-sm text-amber-100">{error}</p> : null}
+            {!owned ? <p className="text-sm text-white/55">{HIGHER_SELF_GUEST_NOTE}</p> : null}
           </div>
         </div>
       </motion.div>

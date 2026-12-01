@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import {
-  HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH,
   HIGHER_SELF_INTENSIVE_EVENT_ID,
   HIGHER_SELF_INTENSIVE_FEATURE_BULLETS,
   HIGHER_SELF_INTENSIVE_POSTER_PATH,
@@ -10,25 +9,19 @@ import {
   HIGHER_SELF_INTENSIVE_TITLE,
   getHigherSelfIntensivePublicCatalog,
 } from "@wisdom/utils";
-import AdronisWebinarCheckoutButton from "../components/webinars/AdronisWebinarCheckoutButton";
+import HigherSelfIntensiveRegisterButton, { HIGHER_SELF_GUEST_NOTE } from "../components/webinars/HigherSelfIntensiveRegisterButton";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { trackCtaClick } from "../lib/analytics";
-import { PURCHASE_REASSURANCE } from "../lib/purchaseReassurance";
 import { fetchPublicWebinar, fetchWebinarMe, type WebinarPublicCatalog } from "../lib/webinarApi";
-import { startWebinarCheckout } from "../lib/webinarCheckout";
 import { pageCanonical } from "../lib/siteMeta";
 
 const CTA_CLASS_NAME = "inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#D7B454] to-[#F2D88A] px-6 py-3 text-sm font-semibold text-[#07111C] shadow-[0_10px_32px_rgba(215,180,84,0.22)] transition hover:-translate-y-px hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/80 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto";
 
 export default function HigherSelfIntensiveCheckout() {
-  const { isLoaded, isSignedIn, getToken } = useAuth();
-  const location = useLocation();
+  const { isSignedIn, getToken } = useAuth();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [catalog, setCatalog] = useState<WebinarPublicCatalog>(getHigherSelfIntensivePublicCatalog);
   const [owned, setOwned] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const autocheckoutStartedRef = useRef(false);
   const shouldAutocheckout = searchParams.get("autocheckout") === "1";
 
   usePageMeta({
@@ -100,39 +93,6 @@ export default function HigherSelfIntensiveCheckout() {
     };
   }, [getToken, isSignedIn, navigate, shouldAutocheckout]);
 
-  useEffect(() => {
-    if (!isSignedIn || !shouldAutocheckout || autocheckoutStartedRef.current || owned || !catalog.registrationOpen) {
-      return;
-    }
-    autocheckoutStartedRef.current = true;
-    const next = new URLSearchParams(searchParams);
-    next.delete("autocheckout");
-    setSearchParams(next, { replace: true });
-    void (async () => {
-      try {
-        const token = await getToken();
-        trackCtaClick("adronis_webinar_checkout_started", "higher_self_intensive_autocheckout", {
-          eventId: HIGHER_SELF_INTENSIVE_EVENT_ID,
-        });
-        await startWebinarCheckout(HIGHER_SELF_INTENSIVE_EVENT_ID, { token });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Unable to open Stripe checkout.";
-        if (/already been purchased|already been paid/i.test(message)) {
-          navigate(HIGHER_SELF_INTENSIVE_THANK_YOU_PATH, { replace: true });
-          return;
-        }
-        setError(message);
-      }
-    })();
-  }, [catalog.registrationOpen, getToken, isSignedIn, navigate, owned, searchParams, setSearchParams, shouldAutocheckout]);
-
-  if (!isSignedIn && shouldAutocheckout) {
-    const redirectUrl = `${location.pathname}${location.search}${location.hash}` || HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH;
-    if (isLoaded) {
-      return <Navigate to={`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`} replace />;
-    }
-  }
-
   return (
     <div className="relative isolate min-h-full overflow-hidden text-[#F8FAFC]">
       <div
@@ -157,23 +117,17 @@ export default function HigherSelfIntensiveCheckout() {
                 <Link to={HIGHER_SELF_INTENSIVE_THANK_YOU_PATH} className={CTA_CLASS_NAME}>
                   Access Webinar Registration
                 </Link>
-              ) : (
-                <AdronisWebinarCheckoutButton
-                  source="higher_self_intensive_landing"
-                  eventId={HIGHER_SELF_INTENSIVE_EVENT_ID}
-                  title={HIGHER_SELF_INTENSIVE_TITLE}
-                  autocheckoutPath={HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH}
-                  thankYouPath={HIGHER_SELF_INTENSIVE_THANK_YOU_PATH}
-                  owned={owned}
-                  registrationOpen={catalog.registrationOpen}
-                  onError={setError}
+              ) : catalog.registrationOpen ? (
+                <HigherSelfIntensiveRegisterButton
                   className={CTA_CLASS_NAME}
-                >
-                  {`Register — ${catalog.displayPrice}`}
-                </AdronisWebinarCheckoutButton>
+                  label={`Register — ${catalog.displayPrice}`}
+                  priceLabel={catalog.displayPrice}
+                  defaultOpen={shouldAutocheckout}
+                />
+              ) : (
+                <p className="text-sm text-[#F0D78A]">Registration is closed.</p>
               )}
-              {!owned ? <p className="text-sm text-[#94A3B8]">{PURCHASE_REASSURANCE}</p> : null}
-              {error ? <p className="text-sm text-[#F0D78A]">{error}</p> : null}
+              {!owned && catalog.registrationOpen ? <p className="text-sm text-[#94A3B8]">{HIGHER_SELF_GUEST_NOTE}</p> : null}
             </div>
           </div>
 

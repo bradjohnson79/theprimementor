@@ -25,6 +25,7 @@ export default function GuestPayFirstButton({
   label = "Continue as guest",
   manifestationAddOn,
   visibleWhenSignedIn = false,
+  defaultOpen = false,
 }: {
   endpoint: string;
   extraBody?: Record<string, unknown>;
@@ -37,9 +38,11 @@ export default function GuestPayFirstButton({
   manifestationAddOn?: boolean;
   /** Premium sessions use guest checkout as the only purchase path, including for signed-in visitors. */
   visibleWhenSignedIn?: boolean;
+  /** Open the guest form immediately, for example after a return link. */
+  defaultOpen?: boolean;
 }) {
   const { isSignedIn } = useAuth();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   if (isSignedIn && !visibleWhenSignedIn) return null;
   return (
     <>
