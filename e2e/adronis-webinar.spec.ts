@@ -15,11 +15,14 @@ const PRIME_ALCHEMY_ZOOM_TOKEN = "W3SbW8mdQACjSbbU-YrHQg";
 async function openHomepage(page: Page) {
   await page.goto("/");
   await expect(page.locator("#hero")).toBeVisible();
+  await expect(page.locator("#higher-self-intensive")).toBeVisible();
 }
 
 test.describe("Star Family public pages are retired", () => {
   test("homepage leads with the Star Initiation Session and hides the sold-out webinar", async ({ page }) => {
     await openHomepage(page);
+    await expect(page.getByRole("heading", { name: "Adronis: The Higher Self Intensive" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Register — $19.99 CAD" }).first()).toBeVisible();
     await expect(page.locator("#star-family-communion")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Explore Star Initiation" })).toBeVisible();
     await expect(page.locator("#star-initiation")).toHaveCount(0);
@@ -35,6 +38,7 @@ test.describe("Star Family public pages are retired", () => {
     await expect(page.locator("body")).not.toContainText(DISCLOSURE_ZOOM_TOKEN);
     await expect(page.locator("body")).not.toContainText(PRIME_ALCHEMY_ZOOM_TOKEN);
     await expect(page.locator("body")).not.toContainText("9beILHXDRbad1Zlg3QuE6g");
+    await expect(page.locator("body")).not.toContainText("4274868694");
   });
 
   test("registration and thank-you URLs return home", async ({ page }) => {

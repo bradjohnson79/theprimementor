@@ -1,6 +1,7 @@
 import {
   getPrimeAlchemyWebinarPublicCatalog,
   getStarFamilyWebinarPublicCatalog,
+  getHigherSelfIntensivePublicCatalog,
   getStarInitiationWebinarPublicCatalog,
   isStarFamilyWebinarHomeVisible,
 } from "@wisdom/utils";
@@ -18,6 +19,7 @@ import {
   PRIME_ALCHEMY_WEBINAR_EVENT,
   STAR_FAMILY_WEBINAR_EVENT,
   STAR_FAMILY_WEBINAR_STRIPE_PRICE_ID,
+  HIGHER_SELF_INTENSIVE_EVENT,
   STAR_INITIATION_WEBINAR_EVENT,
   resolveWebinarZoomRegistrationUrl,
 } from "./webinarEvents.js";
@@ -195,6 +197,31 @@ test("star initiation public catalog omits the zoom registration url and stripe 
   assert.equal(catalog.portraitPosterPath, "/images/webinars/adronis-star-initiation-9x16.jpg");
   assert.equal(catalog.landscapePosterPath, "/images/webinars/adronis-star-initiation-16x9.jpg");
   assert.doesNotMatch(serialized, /zoom\.us|9beILHXDRbad1Zlg3QuE6g|price_1UYV9Z/i);
+});
+
+test("higher self intensive live checkout uses its price and stays open before the cutoff", () => {
+  process.env.STRIPE_SECRET_KEY = "sk_live_example";
+  delete process.env.STRIPE_LIVE_PRICE_ADRONIS_HIGHER_SELF_INTENSIVE;
+  delete process.env.ZOOM_REGISTRATION_URL_ADRONIS_HIGHER_SELF_INTENSIVE;
+  assert.equal(resolveWebinarStripePriceId(HIGHER_SELF_INTENSIVE_EVENT).priceId, "price_1UhKZqAd5V3LaCqjgYnaHcgh");
+  assert.equal(HIGHER_SELF_INTENSIVE_EVENT.priceCents, 1999);
+  assert.equal(HIGHER_SELF_INTENSIVE_EVENT.grantsComplimentaryRecording, false);
+  assert.equal(
+    resolveWebinarZoomRegistrationUrl(HIGHER_SELF_INTENSIVE_EVENT),
+    "https://us02web.zoom.us/j/4274868694",
+  );
+  assert.doesNotThrow(() => assertWebinarRegistrationOpen(HIGHER_SELF_INTENSIVE_EVENT, new Date("2026-12-13T08:59:00-07:00")));
+  assert.throws(
+    () => assertWebinarRegistrationOpen(HIGHER_SELF_INTENSIVE_EVENT, new Date("2026-12-13T09:00:00-07:00")),
+    /closed/i,
+  );
+  const catalog = getHigherSelfIntensivePublicCatalog(new Date("2026-11-29T12:00:00-07:00"));
+  assert.equal(catalog.registrationOpen, true);
+  assert.equal(catalog.displayDate, "Sunday, December 13, 2026");
+  assert.equal(catalog.displayTime, "10:00 AM Mountain / 9:00 AM Pacific / 12:00 PM Eastern");
+  assert.equal(catalog.displayPrice, "$19.99 CAD");
+  assert.equal(catalog.posterPath, "/images/webinars/adronis-higher-self-intensive-9x16.jpg");
+  assert.doesNotMatch(JSON.stringify(catalog), /zoom\.us|price_1UhKZq/i);
 });
 
 test("star initiation test mode never falls back to the live price", () => {

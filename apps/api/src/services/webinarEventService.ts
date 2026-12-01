@@ -6,11 +6,13 @@ import {
   formatAdronisWebinarPrice,
   getAdronisWebinarPublicCatalog,
   getPublishedOnDemandWebinarForLiveEvent,
+  getHigherSelfIntensivePublicCatalog,
   getStarInitiationWebinarPublicCatalog,
 } from "@wisdom/utils";
 import { createHttpError } from "./booking/errors.js";
 import {
   ADRONIS_WEBINAR_EVENT,
+  HIGHER_SELF_INTENSIVE_EVENT,
   STAR_INITIATION_WEBINAR_EVENT,
   getWebinarEventById,
   isWebinarRegistrationOpen,
@@ -93,6 +95,8 @@ export function toPublicWebinarCatalog(
     ? getAdronisWebinarPublicCatalog(now)
     : event.eventId === STAR_INITIATION_WEBINAR_EVENT.eventId
       ? getStarInitiationWebinarPublicCatalog(now)
+      : event.eventId === HIGHER_SELF_INTENSIVE_EVENT.eventId
+        ? getHigherSelfIntensivePublicCatalog(now)
       : {
         eventId: event.eventId,
         eventKey: event.eventKey,

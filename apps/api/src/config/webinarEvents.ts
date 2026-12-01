@@ -74,7 +74,27 @@ import {
   STAR_INITIATION_WEBINAR_THANK_YOU_PATH,
   STAR_INITIATION_WEBINAR_TIMEZONE,
   STAR_INITIATION_WEBINAR_TITLE,
+  HIGHER_SELF_INTENSIVE_BOOKING_TYPE_ID,
+  HIGHER_SELF_INTENSIVE_CURRENCY,
+  HIGHER_SELF_INTENSIVE_DESCRIPTION,
+  HIGHER_SELF_INTENSIVE_DISPLAY_DATE,
+  HIGHER_SELF_INTENSIVE_DISPLAY_TIME,
+  HIGHER_SELF_INTENSIVE_DURATION_MINUTES,
+  HIGHER_SELF_INTENSIVE_EVENT_ID,
+  HIGHER_SELF_INTENSIVE_EVENT_KEY,
+  HIGHER_SELF_INTENSIVE_FEATURE_BULLETS,
+  HIGHER_SELF_INTENSIVE_LIVE_STRIPE_PRICE_ID,
+  HIGHER_SELF_INTENSIVE_POSTER_ALT,
+  HIGHER_SELF_INTENSIVE_POSTER_PATH,
+  HIGHER_SELF_INTENSIVE_PRESENTER,
+  HIGHER_SELF_INTENSIVE_PRICE_CENTS,
+  HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT,
+  HIGHER_SELF_INTENSIVE_STARTS_AT,
+  HIGHER_SELF_INTENSIVE_THANK_YOU_PATH,
+  HIGHER_SELF_INTENSIVE_TIMEZONE,
+  HIGHER_SELF_INTENSIVE_TITLE,
   isAdronisWebinarRegistrationOpen,
+  isHigherSelfIntensiveRegistrationOpen,
   isPrimeAlchemyWebinarRegistrationOpen,
   isStarFamilyWebinarRegistrationOpen,
   isStarInitiationWebinarRegistrationOpen,
@@ -101,6 +121,12 @@ export const STAR_INITIATION_WEBINAR_ZOOM_REGISTRATION_URL =
   "https://us02web.zoom.us/meeting/register/9beILHXDRbad1Zlg3QuE6g";
 export const STAR_INITIATION_WEBINAR_CONFIRMATION_SUBJECT =
   "You’re Registered — Adronis: Star Initiation";
+export const HIGHER_SELF_INTENSIVE_STRIPE_PRICE_ID = HIGHER_SELF_INTENSIVE_LIVE_STRIPE_PRICE_ID;
+export const HIGHER_SELF_INTENSIVE_ZOOM_ENV_KEY = "ZOOM_REGISTRATION_URL_ADRONIS_HIGHER_SELF_INTENSIVE";
+export const HIGHER_SELF_INTENSIVE_ZOOM_REGISTRATION_URL =
+  "https://us02web.zoom.us/j/4274868694";
+export const HIGHER_SELF_INTENSIVE_CONFIRMATION_SUBJECT =
+  "You’re Registered — Adronis: The Higher Self Intensive";
 
 export interface WebinarEventDefinition {
   eventId: string;
@@ -252,7 +278,38 @@ export const STAR_INITIATION_WEBINAR_EVENT: WebinarEventDefinition = {
   allowTestLivePriceFallback: false,
 };
 
+export const HIGHER_SELF_INTENSIVE_EVENT: WebinarEventDefinition = {
+  eventId: HIGHER_SELF_INTENSIVE_EVENT_ID,
+  eventKey: HIGHER_SELF_INTENSIVE_EVENT_KEY,
+  eventTitle: HIGHER_SELF_INTENSIVE_TITLE,
+  presenter: HIGHER_SELF_INTENSIVE_PRESENTER,
+  description: HIGHER_SELF_INTENSIVE_DESCRIPTION,
+  featureBullets: [...HIGHER_SELF_INTENSIVE_FEATURE_BULLETS],
+  eventStartAt: HIGHER_SELF_INTENSIVE_STARTS_AT,
+  registrationClosesAt: HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT,
+  displayDate: HIGHER_SELF_INTENSIVE_DISPLAY_DATE,
+  displayTime: HIGHER_SELF_INTENSIVE_DISPLAY_TIME,
+  timezone: HIGHER_SELF_INTENSIVE_TIMEZONE,
+  durationMinutes: HIGHER_SELF_INTENSIVE_DURATION_MINUTES,
+  priceCents: HIGHER_SELF_INTENSIVE_PRICE_CENTS,
+  currency: HIGHER_SELF_INTENSIVE_CURRENCY,
+  posterPath: HIGHER_SELF_INTENSIVE_POSTER_PATH,
+  posterAlt: HIGHER_SELF_INTENSIVE_POSTER_ALT,
+  stripePriceId: HIGHER_SELF_INTENSIVE_STRIPE_PRICE_ID,
+  zoomRegistrationUrl: HIGHER_SELF_INTENSIVE_ZOOM_REGISTRATION_URL,
+  thankYouPath: HIGHER_SELF_INTENSIVE_THANK_YOU_PATH,
+  bookingTypeId: HIGHER_SELF_INTENSIVE_BOOKING_TYPE_ID,
+  confirmationEmailSubject: HIGHER_SELF_INTENSIVE_CONFIRMATION_SUBJECT,
+  active: true,
+  grantsComplimentaryRecording: false,
+  maxAttendees: null,
+  testPriceEnvKey: "STRIPE_PRICE_ADRONIS_HIGHER_SELF_INTENSIVE",
+  livePriceEnvKey: "STRIPE_LIVE_PRICE_ADRONIS_HIGHER_SELF_INTENSIVE",
+  allowTestLivePriceFallback: false,
+};
+
 const WEBINAR_EVENTS: WebinarEventDefinition[] = [
+  HIGHER_SELF_INTENSIVE_EVENT,
   STAR_INITIATION_WEBINAR_EVENT,
   ADRONIS_WEBINAR_EVENT,
   STAR_FAMILY_WEBINAR_EVENT,
@@ -285,13 +342,19 @@ export function isWebinarRegistrationOpen(event: WebinarEventDefinition, now = n
   if (event.eventId === STAR_INITIATION_WEBINAR_EVENT_ID) {
     return isStarInitiationWebinarRegistrationOpen(now);
   }
+  if (event.eventId === HIGHER_SELF_INTENSIVE_EVENT_ID) {
+    return isHigherSelfIntensiveRegistrationOpen(now);
+  }
   return now.getTime() < new Date(event.registrationClosesAt).getTime();
 }
 
 export function resolveWebinarZoomRegistrationUrl(event: WebinarEventDefinition) {
-  if (event.eventId !== STAR_FAMILY_WEBINAR_EVENT_ID) {
-    return event.zoomRegistrationUrl;
+  if (event.eventId === STAR_FAMILY_WEBINAR_EVENT_ID) {
+    const configured = process.env[STAR_FAMILY_WEBINAR_ZOOM_ENV_KEY]?.trim();
+    return configured || STAR_FAMILY_WEBINAR_ZOOM_REGISTRATION_URL;
   }
-  const configured = process.env[STAR_FAMILY_WEBINAR_ZOOM_ENV_KEY]?.trim();
-  return configured || STAR_FAMILY_WEBINAR_ZOOM_REGISTRATION_URL;
+  if (event.eventId === HIGHER_SELF_INTENSIVE_EVENT_ID) {
+    return process.env[HIGHER_SELF_INTENSIVE_ZOOM_ENV_KEY]?.trim() || event.zoomRegistrationUrl;
+  }
+  return event.zoomRegistrationUrl;
 }

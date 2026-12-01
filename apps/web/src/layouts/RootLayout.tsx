@@ -87,8 +87,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Events",
-    href: "/webinars/adronis-star-initiation",
+    href: "/webinars/adronis-higher-self-intensive",
     items: [
+      { label: "Adronis: The Higher Self Intensive (Live Dec 13)", href: "/webinars/adronis-higher-self-intensive" },
       { label: "Adronis: Star Initiation (Live Nov 21)", href: "/webinars/adronis-star-initiation" },
       { label: "Mentoring Circle: Prime Alchemy (On Demand)", href: "/webinars/prime-alchemy-teachings/on-demand" },
     ],

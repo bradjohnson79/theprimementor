@@ -210,6 +210,58 @@ export function isStarInitiationWebinarRegistrationOpen(now = new Date()) {
   return now.getTime() < STAR_INITIATION_REGISTRATION_CLOSES_AT_MS;
 }
 
+export const HIGHER_SELF_INTENSIVE_EVENT_ID = "adronis-higher-self-intensive";
+export const HIGHER_SELF_INTENSIVE_EVENT_KEY = HIGHER_SELF_INTENSIVE_EVENT_ID;
+export const HIGHER_SELF_INTENSIVE_TITLE = "Adronis: The Higher Self Intensive";
+export const HIGHER_SELF_INTENSIVE_PRESENTER = "Brad Johnson and Adronis";
+export const HIGHER_SELF_INTENSIVE_PRICE_CENTS = 1999;
+export const HIGHER_SELF_INTENSIVE_CURRENCY = "CAD";
+export const HIGHER_SELF_INTENSIVE_TIMEZONE = "America/Denver";
+export const HIGHER_SELF_INTENSIVE_STARTS_AT = "2026-12-13T10:00:00-07:00";
+export const HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT = "2026-12-13T09:00:00-07:00";
+export const HIGHER_SELF_INTENSIVE_DURATION_MINUTES = 120;
+export const HIGHER_SELF_INTENSIVE_DISPLAY_DATE = "Sunday, December 13, 2026";
+export const HIGHER_SELF_INTENSIVE_DISPLAY_TIME = "10:00 AM Mountain / 9:00 AM Pacific / 12:00 PM Eastern";
+export const HIGHER_SELF_INTENSIVE_POSTER_PATH = "/images/webinars/adronis-higher-self-intensive-9x16.jpg";
+export const HIGHER_SELF_INTENSIVE_POSTER_ALT =
+  "Adronis: The Higher Self Intensive live webinar poster with Brad Johnson, Sunday, December 13, 2026 at 10 AM Mountain.";
+export const HIGHER_SELF_INTENSIVE_CHECKOUT_PATH = "/webinars/adronis-higher-self-intensive";
+export const HIGHER_SELF_INTENSIVE_THANK_YOU_PATH = "/webinars/adronis-higher-self-intensive/thank-you";
+export const HIGHER_SELF_INTENSIVE_BOOKING_TYPE_ID = "webinar-adronis-higher-self-intensive";
+export const HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH = `${HIGHER_SELF_INTENSIVE_CHECKOUT_PATH}?autocheckout=1`;
+export const HIGHER_SELF_INTENSIVE_LIVE_STRIPE_PRICE_ID = "price_1UhKZqAd5V3LaCqjgYnaHcgh";
+
+export const HIGHER_SELF_INTENSIVE_DESCRIPTION_PARAGRAPHS = [
+  "Adronis will provide deep insights, teaching all attendees how one can not only connect with their Higher Self, but intend for signs, reflections, and synchronicities within their life to manifest, indicating a direct physical contact between their Higher Self and themselves.",
+  "Adronis will provide powerful practices and a guided exercise to help align physical confirmation of a direct Higher Self experience.",
+] as const;
+
+export const HIGHER_SELF_INTENSIVE_DESCRIPTION = HIGHER_SELF_INTENSIVE_DESCRIPTION_PARAGRAPHS.join(" ");
+
+export const HIGHER_SELF_INTENSIVE_HOME_SUMMARY =
+  "A live Zoom webinar with Adronis on connecting with your Higher Self and inviting signs, reflections, and synchronicities that confirm direct contact.";
+
+export const HIGHER_SELF_INTENSIVE_FEATURE_BULLETS = [
+  "Deep insights on connecting with your Higher Self",
+  "How to intend for signs, reflections, and synchronicities",
+  "Powerful practices and a guided exercise for physical confirmation of Higher Self contact",
+  "Live on Zoom with Brad Johnson and Adronis",
+  "Sunday, December 13, 2026 · 10:00 AM Mountain",
+] as const;
+
+export const HIGHER_SELF_INTENSIVE_HOME_HIGHLIGHTS = [
+  "Connect with your Higher Self",
+  "Invite signs, reflections, and synchronicities",
+  "Guided exercise for physical confirmation of contact",
+  "Live on Zoom · Sunday, December 13, 2026",
+] as const;
+
+const HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT_MS = Date.parse(HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT);
+
+export function isHigherSelfIntensiveRegistrationOpen(now = new Date()) {
+  return now.getTime() < HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT_MS;
+}
+
 export function formatAdronisWebinarPrice(cents = ADRONIS_WEBINAR_PRICE_CENTS, currency = ADRONIS_WEBINAR_CURRENCY) {
   const amount = new Intl.NumberFormat("en-CA", {
     style: "currency",
@@ -336,5 +388,36 @@ export function getStarInitiationWebinarPublicCatalog(now = new Date()) {
     autocheckoutPath: STAR_INITIATION_WEBINAR_AUTOCHECKOUT_PATH,
     registrationOpen: isStarInitiationWebinarRegistrationOpen(now),
     soldOut: STAR_INITIATION_WEBINAR_SOLD_OUT,
+  };
+}
+
+export function getHigherSelfIntensivePublicCatalog(now = new Date()) {
+  return {
+    eventId: HIGHER_SELF_INTENSIVE_EVENT_ID,
+    eventKey: HIGHER_SELF_INTENSIVE_EVENT_KEY,
+    title: HIGHER_SELF_INTENSIVE_TITLE,
+    presenter: HIGHER_SELF_INTENSIVE_PRESENTER,
+    description: HIGHER_SELF_INTENSIVE_DESCRIPTION,
+    descriptionParagraphs: [...HIGHER_SELF_INTENSIVE_DESCRIPTION_PARAGRAPHS],
+    homeSummary: HIGHER_SELF_INTENSIVE_HOME_SUMMARY,
+    featureBullets: [...HIGHER_SELF_INTENSIVE_FEATURE_BULLETS],
+    homeHighlights: [...HIGHER_SELF_INTENSIVE_HOME_HIGHLIGHTS],
+    startsAt: HIGHER_SELF_INTENSIVE_STARTS_AT,
+    registrationClosesAt: HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT,
+    displayDate: HIGHER_SELF_INTENSIVE_DISPLAY_DATE,
+    displayTime: HIGHER_SELF_INTENSIVE_DISPLAY_TIME,
+    durationMinutes: HIGHER_SELF_INTENSIVE_DURATION_MINUTES,
+    timezone: HIGHER_SELF_INTENSIVE_TIMEZONE,
+    priceCents: HIGHER_SELF_INTENSIVE_PRICE_CENTS,
+    currency: HIGHER_SELF_INTENSIVE_CURRENCY,
+    displayPrice: formatAdronisWebinarPrice(HIGHER_SELF_INTENSIVE_PRICE_CENTS, HIGHER_SELF_INTENSIVE_CURRENCY),
+    posterPath: HIGHER_SELF_INTENSIVE_POSTER_PATH,
+    portraitPosterPath: HIGHER_SELF_INTENSIVE_POSTER_PATH,
+    posterAlt: HIGHER_SELF_INTENSIVE_POSTER_ALT,
+    checkoutPath: HIGHER_SELF_INTENSIVE_CHECKOUT_PATH,
+    thankYouPath: HIGHER_SELF_INTENSIVE_THANK_YOU_PATH,
+    autocheckoutPath: HIGHER_SELF_INTENSIVE_AUTOCHECKOUT_PATH,
+    registrationOpen: isHigherSelfIntensiveRegistrationOpen(now),
+    soldOut: false,
   };
 }

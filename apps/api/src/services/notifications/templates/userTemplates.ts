@@ -676,13 +676,17 @@ export function renderWebinarConfirmedTemplate(
   const subject = eventTitle === "Adronis: From Disclosure to Contact"
     ? "Your Adronis Webinar Registration — From Disclosure to Contact"
     : `You’re Registered — ${eventTitle}`;
+  const zoomUrl = payload.zoomRegistrationUrl;
+  const directJoin = zoomUrl.includes("/j/");
   return {
     subject,
     templateVersion: "webinar-confirmed-v1",
     html: renderPrimeMentorEmail({
       eyebrow: "Webinar Registration Confirmed",
       title: "Thank You for Registering",
-      intro: `${greeting} your purchase through The Prime Mentor is complete. Complete Zoom attendee registration next so you can receive Zoom’s meeting access details.`,
+      intro: directJoin
+        ? `${greeting} your purchase through The Prime Mentor is complete. Use the Zoom link below to join the live webinar.`
+        : `${greeting} your purchase through The Prime Mentor is complete. Complete Zoom attendee registration next so you can receive Zoom’s meeting access details.`,
       sections: [
         renderInfoCard(
           "Event details",
@@ -696,15 +700,28 @@ export function renderWebinarConfirmedTemplate(
             { label: "Email", value: payload.email ?? undefined },
           ]),
         ),
-        renderParagraph("Purchasing through The Prime Mentor grants access to the Zoom registration link. It does not automatically register you as a Zoom attendee or issue a Zoom join link."),
-        renderParagraph("Please complete Zoom registration before the event. Zoom will send its own meeting-access details after you register there."),
-        renderParagraph(`Zoom registration URL: ${payload.zoomRegistrationUrl}`),
+        ...(directJoin
+          ? [
+            renderParagraph("Your place is confirmed. Join with the Zoom link below when the webinar begins."),
+            renderParagraph(`Zoom link: ${zoomUrl}`),
+          ]
+          : [
+            renderParagraph("Purchasing through The Prime Mentor grants access to the Zoom registration link. It does not automatically register you as a Zoom attendee or issue a Zoom join link."),
+            renderParagraph("Please complete Zoom registration before the event. Zoom will send its own meeting-access details after you register there."),
+            renderParagraph(`Zoom registration URL: ${zoomUrl}`),
+          ]),
       ],
-      callToAction: {
-        label: "Complete Your Zoom Registration",
-        url: payload.zoomRegistrationUrl,
-        note: "Opens Zoom’s attendee registration page in a new window.",
-      },
+      callToAction: directJoin
+        ? {
+          label: "Join on Zoom",
+          url: zoomUrl,
+          note: "Opens the Zoom meeting in a new window.",
+        }
+        : {
+          label: "Complete Your Zoom Registration",
+          url: zoomUrl,
+          note: "Opens Zoom’s attendee registration page in a new window.",
+        },
       secondaryCallToAction: {
         label: "Open Your Webinar Access Page",
         url: buildFrontendUrl(payload.accessPagePath || "/webinars/adronis-disclosure-to-contact/thank-you"),

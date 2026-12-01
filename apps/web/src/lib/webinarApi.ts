@@ -1,7 +1,9 @@
 import {
   ADRONIS_WEBINAR_EVENT_ID,
+  HIGHER_SELF_INTENSIVE_EVENT_ID,
   STAR_INITIATION_WEBINAR_EVENT_ID,
   getAdronisWebinarPublicCatalog,
+  getHigherSelfIntensivePublicCatalog,
   getStarInitiationWebinarPublicCatalog,
 } from "@wisdom/utils";
 import { api } from "./api";
@@ -43,6 +45,9 @@ function unwrapData<T>(payload: unknown): T {
 function fallbackPublicCatalog(eventId: string) {
   if (eventId === STAR_INITIATION_WEBINAR_EVENT_ID) {
     return getStarInitiationWebinarPublicCatalog();
+  }
+  if (eventId === HIGHER_SELF_INTENSIVE_EVENT_ID) {
+    return getHigherSelfIntensivePublicCatalog();
   }
   return getAdronisWebinarPublicCatalog();
 }
