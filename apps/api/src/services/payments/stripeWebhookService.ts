@@ -1656,6 +1656,18 @@ async function handleCheckoutSessionCompleted(
     }
   }
 
+  if (entity.entityType === "webinar" && session.payment_status !== "paid") {
+    logger.warn(
+      {
+        checkoutSessionId: session.id,
+        paymentStatus: session.payment_status,
+        bookingId,
+      },
+      "stripe_webinar_checkout_not_paid_ignored",
+    );
+    return;
+  }
+
   if (entity.entityType === "shop" && session.payment_status !== "paid") {
     logger.warn(
       {

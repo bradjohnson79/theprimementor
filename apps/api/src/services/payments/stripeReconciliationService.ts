@@ -1,5 +1,5 @@
-import { desc, eq } from "drizzle-orm";
-import { payments, type Database } from "@wisdom/db";
+import { and, desc, eq } from "drizzle-orm";
+import { bookings, payments, type Database } from "@wisdom/db";
 import type Stripe from "stripe";
 import { markPaymentPaidFromWebhook } from "./paymentsService.js";
 import { parseStripeReferenceMetadata, type StripeReferenceEntityType } from "./stripeReferenceMetadata.js";
@@ -153,6 +153,20 @@ async function setPendingPaymentFailed(
       updated_at: new Date(),
     })
     .where(eq(payments.id, payment.id));
+
+  const bookingId = payment.bookingId ?? input.bookingId;
+  if (bookingId) {
+    await db
+      .update(bookings)
+      .set({
+        status: "cancelled",
+        updated_at: new Date(),
+      })
+      .where(and(
+        eq(bookings.id, bookingId),
+        eq(bookings.status, "pending_payment"),
+      ));
+  }
 
   return payment;
 }
