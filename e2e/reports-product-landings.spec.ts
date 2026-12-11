@@ -8,7 +8,7 @@ test.describe("Divin8 Reports product landings", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Personalized Birth & Natal Insight Report" }),
     ).toBeVisible();
-    await expect(page.getByText("$69 CAD").first()).toBeVisible();
+    await expect(page.getByText("$39 CAD").first()).toBeVisible();
     await expect(
       page.locator('img[alt="Divin8 Introductory Report cover artwork"]'),
     ).toBeVisible();
@@ -29,7 +29,7 @@ test.describe("Divin8 Reports product landings", () => {
 
     if (testInfo.project.name === "mobile") {
       await expect(page.locator(".reports-sticky-cta")).toBeVisible();
-      await expect(page.locator(".reports-sticky-cta").getByText("$69 CAD")).toBeVisible();
+      await expect(page.locator(".reports-sticky-cta").getByText("$39 CAD")).toBeVisible();
       await expect(
         page.locator(".reports-sticky-cta").getByRole("link", { name: "Order Introductory Report" }),
       ).toBeVisible();
@@ -53,7 +53,7 @@ test.describe("Divin8 Reports product landings", () => {
         name: "Personalized Relationship Compatibility Report",
       }),
     ).toBeVisible();
-    await expect(page.getByText("$59 CAD").first()).toBeVisible();
+    await expect(page.getByText("$29 CAD").first()).toBeVisible();
     await expect(
       page.locator('img[alt="Divin8 Partner Compatibility Report cover artwork"]'),
     ).toBeVisible();

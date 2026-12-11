@@ -8,7 +8,7 @@ export default function StartHerePage() {
   usePageMeta({
     title: "Start here | The Prime Mentor",
     description:
-      "Not sure where to begin? Choose a $39–$69 Divin8 report, a live Q&A from $139, or a Mentoring Session.",
+      "Not sure where to begin? Choose a $19–$39 Divin8 report, a live Q&A from $139, or a Mentoring Session.",
     canonical: pageCanonical("/start-here"),
     ogImage: DEFAULT_OG_IMAGE,
   });

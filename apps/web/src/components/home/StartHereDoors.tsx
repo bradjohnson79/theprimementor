@@ -80,7 +80,7 @@ export default function StartHereDoors({
         <p className="text-sm text-white/55">
           Prefer a written report instead?{" "}
           <Link to="/reports" className="text-cyan-100 underline-offset-4 hover:underline">
-            See Divin8 Reports from $39 CAD
+            See Divin8 Reports from $19 CAD
           </Link>
           , or{" "}
           <Link to="/start-here" className="text-cyan-100 underline-offset-4 hover:underline">

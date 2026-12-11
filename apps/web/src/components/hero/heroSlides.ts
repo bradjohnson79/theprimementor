@@ -138,8 +138,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     headline: ["See your patterns", "in one written", "report, not one sign"],
     body: "Divin8 reports bring astrology, numerology and other traditions together into one picture of why the same situations keep showing up — delivered as a written report.",
     benefits: [
-      "From $39 CAD for a focused 3-question report",
-      "Up to $199 CAD for the full Initiate synthesis",
+      "From $19 CAD for a focused 3-question report",
+      "Up to $99 CAD for the full Initiate synthesis",
       "Written guidance, delivered to your dashboard",
     ],
     ctas: [

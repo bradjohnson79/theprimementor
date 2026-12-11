@@ -11,7 +11,7 @@ export const HOME_FAQS = [
   {
     question: "Which one should I buy first?",
     answer:
-      "If you want something you can read today, start with the $39 3 Questions Report or the $69 Introductory Report. If you want to talk it through, book a Q&A from $139. Mentoring is for when you are ready to work the pattern, not just name it.",
+      "If you want something you can read today, start with the $19 3 Questions Report or the $39 Introductory Report. If you want to talk it through, book a Q&A from $139. Mentoring is for when you are ready to work the pattern, not just name it.",
   },
   {
     question: "Do I need an account before I can look around?",

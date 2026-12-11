@@ -36,9 +36,19 @@ const REPORT_TIER_STRIPE_CONFIG: Record<
 
 /** Live-mode Price IDs (Products: Divin8 Introductory / Deep Dive / Initiate Report in Stripe). */
 const LIVE_DIVIN8_REPORT_PRICE_FALLBACKS: Record<ReportTierId, string> = {
-  intro: "price_1TKY26Ad5V3LaCqjgSS36qtr",
-  deep_dive: "price_1TKY3FAd5V3LaCqjhkqTPo59",
-  initiate: "price_1TKY4GAd5V3LaCqjK2TjZMyp",
+  intro: "price_1UlWjZAd5V3LaCqj5RFU9tii",
+  deep_dive: "price_1UlWjaAd5V3LaCqjuVpvpLyF",
+  initiate: "price_1UlWjaAd5V3LaCqjMkwPKih1",
+};
+
+/** Previous live prices. Kept so a checkout started before the price change still fulfills. */
+const LEGACY_DIVIN8_REPORT_PRICE_IDS: Record<string, ReportProductKey> = {
+  price_1TTljNAd5V3LaCqjN48BQLs0: "three_questions",
+  price_1TTllrAd5V3LaCqjz1oi4ta4: "compatibility",
+  price_1TTlobAd5V3LaCqjXh5Y5CcS: "annual_12_month",
+  price_1TKY26Ad5V3LaCqjgSS36qtr: "intro",
+  price_1TKY3FAd5V3LaCqjhkqTPo59: "deep_dive",
+  price_1TKY4GAd5V3LaCqjK2TjZMyp: "initiate",
 };
 
 export type StripeReportPriceMapEntry = {
@@ -95,6 +105,16 @@ export function getStripeReportPriceMap(): Record<string, StripeReportPriceMapEn
       product: product.id,
       reportType: product.key,
       tier: "intro",
+    };
+  }
+
+  for (const [priceId, reportType] of Object.entries(LEGACY_DIVIN8_REPORT_PRICE_IDS)) {
+    if (map[priceId]) continue;
+    const product = REPORT_PRODUCTS[reportType];
+    map[priceId] = {
+      product: product.id,
+      reportType,
+      tier: isPremiumReportProduct(product) ? product.tier : "intro",
     };
   }
 
