@@ -12,21 +12,31 @@ const ZOOM_TOKEN = "eTHsHKnRQ16W0yoB5HaR6Q";
 const DISCLOSURE_ZOOM_TOKEN = "sCZZBeMQQgOQwsYb9XuM7Q";
 const PRIME_ALCHEMY_ZOOM_TOKEN = "W3SbW8mdQACjSbbU-YrHQg";
 
+const HIGHER_SELF_HOME_VISIBLE = Date.now() < Date.parse("2026-12-13T09:55:00-07:00");
+
 async function openHomepage(page: Page) {
   await page.goto("/");
   await expect(page.locator("#hero")).toBeVisible();
-  await expect(page.locator("#higher-self-intensive")).toBeVisible();
+  if (HIGHER_SELF_HOME_VISIBLE) {
+    await expect(page.locator("#higher-self-intensive")).toBeVisible();
+  } else {
+    await expect(page.locator("#higher-self-intensive")).toHaveCount(0);
+  }
 }
 
 test.describe("Star Family public pages are retired", () => {
   test("homepage leads with the Star Initiation Session and hides the sold-out webinar", async ({ page }) => {
     await openHomepage(page);
-    await expect(page.getByRole("heading", { name: "Adronis: The Higher Self Intensive" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Register — $19.99 CAD" }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Register — $19.99 CAD" }).first().click();
-    await expect(page.getByRole("dialog", { name: "Continue as guest" })).toBeVisible();
-    await expect(page.getByText("No account needed.")).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    if (HIGHER_SELF_HOME_VISIBLE) {
+      await expect(page.getByRole("heading", { name: "Adronis: The Higher Self Intensive" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Register — $19.99 CAD" }).first()).toBeVisible();
+      await page.getByRole("button", { name: "Register — $19.99 CAD" }).first().click();
+      await expect(page.getByRole("dialog", { name: "Continue as guest" })).toBeVisible();
+      await expect(page.getByText("No account needed.")).toBeVisible();
+      await expect(page).toHaveURL(/\/$/);
+    } else {
+      await expect(page.getByRole("heading", { name: "Adronis: The Higher Self Intensive" })).toHaveCount(0);
+    }
     await expect(page.locator("#star-family-communion")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Explore Star Initiation" })).toBeVisible();
     await expect(page.locator("#star-initiation")).toHaveCount(0);
@@ -43,6 +53,7 @@ test.describe("Star Family public pages are retired", () => {
     await expect(page.locator("body")).not.toContainText(PRIME_ALCHEMY_ZOOM_TOKEN);
     await expect(page.locator("body")).not.toContainText("9beILHXDRbad1Zlg3QuE6g");
     await expect(page.locator("body")).not.toContainText("4274868694");
+    await expect(page.locator("body")).not.toContainText("g0wD3vIrT9ijJodkuE0-HA");
   });
 
   test("registration and thank-you URLs return home", async ({ page }) => {

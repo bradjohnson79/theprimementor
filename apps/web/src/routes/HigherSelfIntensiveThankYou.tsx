@@ -172,7 +172,9 @@ export default function HigherSelfIntensiveThankYou() {
         {status === "ready" && zoomUrl ? (
           <div className="space-y-4">
             <p className="text-white/74">
-              Your purchase is confirmed. Use the Zoom link below to join the live webinar.
+              {zoomUrl.includes("/j/")
+                ? "Your purchase is confirmed. Use the Zoom link below to join the live webinar."
+                : "Your purchase is confirmed. Complete Zoom registration with the link below so Zoom can send your meeting access."}
             </p>
             <a
               href={zoomUrl}
@@ -183,11 +185,11 @@ export default function HigherSelfIntensiveThankYou() {
               })}
               className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-300 px-6 py-3 text-sm font-semibold text-slate-950"
             >
-              Join on Zoom
+              {zoomUrl.includes("/j/") ? "Join on Zoom" : "Register on Zoom"}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <p className="text-sm text-white/60">
-              We’ve sent this Zoom link to the email address associated with your Prime Mentor account.
+              We’ve sent this Zoom link to the email address associated with your purchase.
             </p>
           </div>
         ) : null}

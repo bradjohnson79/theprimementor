@@ -6,8 +6,10 @@ import {
   HIGHER_SELF_INTENSIVE_CHECKOUT_PATH,
   HIGHER_SELF_INTENSIVE_EVENT_ID,
   HIGHER_SELF_INTENSIVE_HOME_HIGHLIGHTS,
+  HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT,
   HIGHER_SELF_INTENSIVE_THANK_YOU_PATH,
   getHigherSelfIntensivePublicCatalog,
+  isHigherSelfIntensiveHomeSectionVisible,
 } from "@wisdom/utils";
 import HigherSelfIntensiveRegisterButton, { HIGHER_SELF_GUEST_NOTE } from "./HigherSelfIntensiveRegisterButton";
 import { trackEventOnce } from "../../lib/analytics";
@@ -20,6 +22,7 @@ export default function HigherSelfIntensiveHomeSection() {
   const reduceMotion = useReducedMotion();
   const [catalog, setCatalog] = useState<WebinarPublicCatalog>(getHigherSelfIntensivePublicCatalog);
   const [owned, setOwned] = useState(false);
+  const [sectionVisible, setSectionVisible] = useState(() => isHigherSelfIntensiveHomeSectionVisible());
 
   useEffect(() => {
     let cancelled = false;
@@ -55,16 +58,25 @@ export default function HigherSelfIntensiveHomeSection() {
   }, [getToken, isSignedIn]);
 
   useEffect(() => {
-    if (catalog.registrationOpen || owned) {
-      trackEventOnce("analytics:higher-self-intensive:home-impression", "cta_click", {
-        source: "home_higher_self_intensive",
-        label: "webinar_card_viewed",
-        eventId: HIGHER_SELF_INTENSIVE_EVENT_ID,
-      });
+    const delay = Date.parse(HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT) - Date.now();
+    if (delay <= 0) {
+      setSectionVisible(false);
+      return;
     }
-  }, [catalog.registrationOpen, owned]);
+    const timer = window.setTimeout(() => setSectionVisible(false), delay);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-  if (!catalog.registrationOpen && !owned) return null;
+  useEffect(() => {
+    if (!sectionVisible || (!catalog.registrationOpen && !owned)) return;
+    trackEventOnce("analytics:higher-self-intensive:home-impression", "cta_click", {
+      source: "home_higher_self_intensive",
+      label: "webinar_card_viewed",
+      eventId: HIGHER_SELF_INTENSIVE_EVENT_ID,
+    });
+  }, [catalog.registrationOpen, owned, sectionVisible]);
+
+  if (!sectionVisible || (!catalog.registrationOpen && !owned)) return null;
 
   return (
     <section

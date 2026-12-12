@@ -219,6 +219,13 @@ export const HIGHER_SELF_INTENSIVE_CURRENCY = "CAD";
 export const HIGHER_SELF_INTENSIVE_TIMEZONE = "America/Denver";
 export const HIGHER_SELF_INTENSIVE_STARTS_AT = "2026-12-13T10:00:00-07:00";
 export const HIGHER_SELF_INTENSIVE_REGISTRATION_CLOSES_AT = "2026-12-13T09:00:00-07:00";
+/** Homepage promo comes down five minutes before the live start. */
+export const HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT = "2026-12-13T09:55:00-07:00";
+const HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT_MS = Date.parse(HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT);
+
+export function isHigherSelfIntensiveHomeSectionVisible(now = new Date()) {
+  return now.getTime() < HIGHER_SELF_INTENSIVE_HOME_SECTION_ENDS_AT_MS;
+}
 export const HIGHER_SELF_INTENSIVE_DURATION_MINUTES = 120;
 export const HIGHER_SELF_INTENSIVE_DISPLAY_DATE = "Sunday, December 13, 2026";
 export const HIGHER_SELF_INTENSIVE_DISPLAY_TIME = "10:00 AM Mountain / 9:00 AM Pacific / 12:00 PM Eastern";

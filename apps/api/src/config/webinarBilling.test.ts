@@ -3,6 +3,7 @@ import {
   getStarFamilyWebinarPublicCatalog,
   getHigherSelfIntensivePublicCatalog,
   getStarInitiationWebinarPublicCatalog,
+  isHigherSelfIntensiveHomeSectionVisible,
   isStarFamilyWebinarHomeVisible,
 } from "@wisdom/utils";
 import assert from "node:assert/strict";
@@ -208,7 +209,7 @@ test("higher self intensive live checkout uses its price and stays open before t
   assert.equal(HIGHER_SELF_INTENSIVE_EVENT.grantsComplimentaryRecording, false);
   assert.equal(
     resolveWebinarZoomRegistrationUrl(HIGHER_SELF_INTENSIVE_EVENT),
-    "https://us02web.zoom.us/j/4274868694",
+    "https://us02web.zoom.us/meeting/register/g0wD3vIrT9ijJodkuE0-HA",
   );
   assert.doesNotThrow(() => assertWebinarRegistrationOpen(HIGHER_SELF_INTENSIVE_EVENT, new Date("2026-12-13T08:59:00-07:00")));
   assert.throws(
@@ -221,7 +222,9 @@ test("higher self intensive live checkout uses its price and stays open before t
   assert.equal(catalog.displayTime, "10:00 AM Mountain / 9:00 AM Pacific / 12:00 PM Eastern");
   assert.equal(catalog.displayPrice, "$19.99 CAD");
   assert.equal(catalog.posterPath, "/images/webinars/adronis-higher-self-intensive-9x16.jpg");
-  assert.doesNotMatch(JSON.stringify(catalog), /zoom\.us|price_1UhKZq/i);
+  assert.doesNotMatch(JSON.stringify(catalog), /zoom\.us|price_1UhKZq|g0wD3vIrT9ijJodkuE0-HA/i);
+  assert.equal(isHigherSelfIntensiveHomeSectionVisible(new Date("2026-12-13T09:54:00-07:00")), true);
+  assert.equal(isHigherSelfIntensiveHomeSectionVisible(new Date("2026-12-13T09:55:00-07:00")), false);
 });
 
 test("star initiation test mode never falls back to the live price", () => {
