@@ -1755,6 +1755,7 @@ async function handleCheckoutSessionCompleted(
     providerPaymentIntentId,
     providerCustomerId: stripeCustomerId,
     metadata: nextMetadata,
+    amountCents: session.amount_total,
   });
 
   if (typeof metadata.raw.promoCodeId === "string" && metadata.raw.promoCodeId.trim()) {
@@ -2250,6 +2251,7 @@ async function tryHandleReportRecoveryInvoicePaid(
     providerPaymentIntentId: paymentIntentId,
     providerCustomerId: stripeCustomerId,
     metadata: nextMetadata,
+    amountCents: invoice.amount_paid,
   });
 
   await emitPaymentSucceededNotifications(db, logger, {
@@ -2538,6 +2540,7 @@ async function handleReportPaymentIntentSucceeded(
     providerPaymentIntentId: paymentIntent.id,
     providerCustomerId: stripeCustomerId,
     metadata: nextMetadata,
+    amountCents: paymentIntent.amount_received,
   });
 
   if (typeof metadata.raw.promoCodeId === "string" && metadata.raw.promoCodeId.trim()) {

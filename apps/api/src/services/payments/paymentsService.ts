@@ -316,6 +316,7 @@ async function applyPaidStatusToPayment(
     providerPaymentIntentId?: string | null;
     providerCustomerId?: string | null;
     metadata?: Record<string, unknown> | null;
+    amountCents?: number | null;
     manual?: boolean;
     actorRole?: string;
   },
@@ -332,6 +333,7 @@ async function applyPaidStatusToPayment(
     .update(payments)
     .set({
       status: "paid",
+      ...(typeof options.amountCents === "number" ? { amount_cents: options.amountCents } : {}),
       provider_payment_intent_id: options.providerPaymentIntentId ?? current.providerPaymentIntentId,
       provider_customer_id: options.providerCustomerId ?? current.providerCustomerId,
       metadata: normalizeMetadata(
@@ -581,6 +583,7 @@ export async function markPaymentPaidFromWebhook(
     providerPaymentIntentId?: string | null;
     providerCustomerId?: string | null;
     metadata?: Record<string, unknown> | null;
+    amountCents?: number | null;
   },
 ): Promise<PaymentSummary> {
   const current = await getPaymentById(db, input.paymentId);
@@ -592,6 +595,7 @@ export async function markPaymentPaidFromWebhook(
     providerPaymentIntentId: input.providerPaymentIntentId ?? null,
     providerCustomerId: input.providerCustomerId ?? null,
     metadata: input.metadata ?? null,
+    amountCents: input.amountCents,
   });
 }
 

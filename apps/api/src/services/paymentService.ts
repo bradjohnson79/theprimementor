@@ -3,7 +3,7 @@ import { checkoutPaymentMethodTypesParam } from "./stripe/stripeClientFactory.js
 import { bookingTypes, bookings, mentorTrainingOrders, payments, reports, subscriptions, type Database } from "@wisdom/db";
 import { and, desc, eq } from "drizzle-orm";
 import {
-  DIVIN8_REPORT_PRICE_CENTS_BY_TIER,
+  DIVIN8_REPORT_PRICE_CENTS_BY_PRODUCT,
   MENTOR_TRAINING_PACKAGES,
   MEMBER_PRICING,
   REGENERATION_OFFER_CURRENCY,
@@ -1444,7 +1444,7 @@ async function createReportCheckoutSession(db: Database, input: CreateCheckoutSe
     throw createHttpError(400, "Report type is invalid for checkout.");
   }
   const product = REPORT_PRODUCTS[reportType];
-  const amountCents = isPremiumReportProduct(product) ? DIVIN8_REPORT_PRICE_CENTS_BY_TIER[product.tier] : 0;
+  const amountCents = DIVIN8_REPORT_PRICE_CENTS_BY_PRODUCT[reportType];
   const currency = "CAD";
 
   let payment = await getLatestPaymentForEntity(db, { entityType: "report", entityId: reportId });

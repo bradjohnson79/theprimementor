@@ -1,7 +1,7 @@
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { reports, reportTierOutputs, users, type Database } from "@wisdom/db";
 import {
-  DIVIN8_REPORT_PRICE_CENTS_BY_TIER,
+  DIVIN8_REPORT_PRICE_CENTS_BY_PRODUCT,
   REPORT_PRODUCTS,
   formatZodIssues,
   getSystemsForReportType,
@@ -113,8 +113,7 @@ function getDisplayTitle(
 }
 
 function getReportAmountCents(reportType: ReportProductKey) {
-  const product = REPORT_PRODUCTS[reportType];
-  return isPremiumReportProduct(product) ? DIVIN8_REPORT_PRICE_CENTS_BY_TIER[product.tier] : 0;
+  return DIVIN8_REPORT_PRICE_CENTS_BY_PRODUCT[reportType];
 }
 
 function buildRawIntake(input: CreateMemberReportInput) {
