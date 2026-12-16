@@ -54,10 +54,12 @@ export function getExpressService(id: string | null | undefined): ExpressService
 }
 
 export function formatExpressPrice(cents: number) {
+  const wholeDollars = cents % 100 === 0;
   const amount = new Intl.NumberFormat("en-CA", {
     style: "currency",
     currency: EXPRESS_CURRENCY,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: wholeDollars ? 0 : 2,
+    maximumFractionDigits: wholeDollars ? 0 : 2,
   }).format(cents / 100);
   return `${amount} ${EXPRESS_CURRENCY}`;
 }
