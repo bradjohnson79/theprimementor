@@ -38,12 +38,51 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [promoError, setPromoError] = useState("");
+  const [applyingPromo, setApplyingPromo] = useState(false);
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; finalCents: number; discountCents: number } | null>(null);
 
   const sessionQuantity = serviceId === "ask" ? quantity : 1;
   const amountCents = useMemo(
     () => service.priceCents * sessionQuantity + (transcription ? EXPRESS_TRANSCRIPTION_CENTS : 0),
     [service.priceCents, sessionQuantity, transcription],
   );
+  const dueCents = appliedPromo?.finalCents ?? amountCents;
+
+  function clearPromo() {
+    setAppliedPromo(null);
+    setPromoError("");
+  }
+
+  async function applyPromo() {
+    setApplyingPromo(true);
+    setPromoError("");
+    try {
+      const response = await api.post("/express/promo-quote", {
+        code: promoCode,
+        serviceId,
+        transcription,
+        quantity: sessionQuantity,
+      }) as { data?: { valid?: boolean; message?: string; code?: string; finalEstimateCents?: number | null; estimatedDiscountCents?: number | null } };
+      const quote = response.data;
+      if (!quote?.valid || typeof quote.finalEstimateCents !== "number" || typeof quote.estimatedDiscountCents !== "number") {
+        setAppliedPromo(null);
+        setPromoError(quote?.message || "This promo code does not apply.");
+        return;
+      }
+      setAppliedPromo({
+        code: quote.code || promoCode.trim().toUpperCase(),
+        finalCents: quote.finalEstimateCents,
+        discountCents: quote.estimatedDiscountCents,
+      });
+    } catch (error) {
+      setAppliedPromo(null);
+      setPromoError(error instanceof Error ? error.message : "Unable to apply that promo code.");
+    } finally {
+      setApplyingPromo(false);
+    }
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -82,6 +121,7 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
         healingContext,
         pastLifeInterest,
         amountCents: result.amountCents,
+        ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
       }) as { data?: { url?: string | null } };
       if (response.data?.url) {
         window.location.assign(response.data.url);
@@ -110,7 +150,8 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
         {serviceId === "ask" ? ` each × ${sessionQuantity}` : ""}
         {transcription ? ` + transcription ${formatExpressPrice(EXPRESS_TRANSCRIPTION_CENTS)}` : ""}
         {" · "}
-        Due today {formatExpressPrice(amountCents)}
+        Due today {formatExpressPrice(dueCents)}
+        {appliedPromo ? ` after ${appliedPromo.code}` : ""}
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-5 rounded-[1.5rem] border border-cyan-200/15 bg-[#070b16]/80 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:p-7">
@@ -130,7 +171,7 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
               <select
                 className={FIELD_CLASS}
                 value={quantity}
-                onChange={(event) => setQuantity(Number(event.target.value))}
+                onChange={(event) => { setQuantity(Number(event.target.value)); clearPromo(); }}
               >
                 <option value={1}>1</option>
                 <option value={2}>2</option>
@@ -178,9 +219,37 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
         ) : null}
 
         <label className="flex items-start gap-2 text-sm text-white/75">
-          <input type="checkbox" checked={transcription} onChange={(event) => setTranscription(event.target.checked)} className="mt-1" />
+          <input type="checkbox" checked={transcription} onChange={(event) => { setTranscription(event.target.checked); clearPromo(); }} className="mt-1" />
           Add a written transcription for {formatExpressPrice(EXPRESS_TRANSCRIPTION_CENTS)}. Charged once.
         </label>
+
+        <div className="space-y-2">
+          <label className="block text-sm text-white/80">Promo code
+            <span className="mt-1 flex flex-col gap-2 sm:flex-row">
+              <input
+                className={FIELD_CLASS}
+                value={promoCode}
+                onChange={(event) => { setPromoCode(event.target.value); if (appliedPromo) clearPromo(); }}
+                placeholder="MENTOR20"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={() => void applyPromo()}
+                disabled={applyingPromo || !promoCode.trim()}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cyan-200/30 px-4 text-sm font-semibold text-cyan-100 disabled:opacity-50"
+              >
+                {applyingPromo ? "Checking…" : "Apply"}
+              </button>
+            </span>
+          </label>
+          {appliedPromo ? (
+            <p className="text-sm text-cyan-100">
+              {appliedPromo.code} takes {formatExpressPrice(appliedPromo.discountCents)} off. Due today {formatExpressPrice(appliedPromo.finalCents)}.
+            </p>
+          ) : null}
+          {promoError ? <p className="text-sm text-amber-100">{promoError}</p> : null}
+        </div>
 
         {checkoutState === "success" ? <p className="text-sm text-cyan-100">Payment received. Your confirmation is on its way by email.</p> : null}
         {checkoutState === "canceled" ? <p className="text-sm text-white/70">Checkout was canceled. Nothing was charged.</p> : null}
@@ -193,7 +262,7 @@ function ExpressCheckoutForm({ serviceId }: { serviceId: ExpressServiceId }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={submitting} className="inline-flex min-h-11 items-center justify-center rounded-full bg-gradient-to-r from-cyan-300 to-violet-300 px-5 py-3 text-sm font-semibold text-[#07111f] disabled:opacity-60">
-            {submitting ? "Checking…" : `Continue to payment — ${formatExpressPrice(amountCents)}`}
+            {submitting ? "Checking…" : `Continue to payment — ${formatExpressPrice(dueCents)}`}
           </button>
           {!isSignedIn ? (
             <Link to={`/sign-in?redirect_url=${encodeURIComponent(`/express/${serviceId}`)}`} className="text-sm text-cyan-100 underline-offset-2 hover:underline">

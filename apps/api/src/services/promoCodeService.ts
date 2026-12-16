@@ -16,9 +16,12 @@ import {
   DIVIN8_REPORT_PRICE_CENTS_BY_PRODUCT,
   MEMBER_PRICING,
   MENTOR_TRAINING_PACKAGES,
+  EXPRESS_SERVICE_IDS,
   PROMO_TARGETS,
   PROMO_TARGET_VALUES,
+  buildExpressPromoTarget,
   buildShopPromoTarget,
+  type ExpressServiceId,
   logger,
   normalizePromoCode,
   type MentorTrainingPackageType,
@@ -33,6 +36,7 @@ import { resolveMembershipPriceId } from "../config/membershipBilling.js";
 import { getMentorTrainingStripePriceId } from "../config/mentorTrainingPackages.js";
 import { getReportStripePriceId } from "../config/stripeReportPrices.js";
 import { getBookingTypeStripePriceId } from "../config/stripePrices.js";
+import { expressLivePriceId } from "./express/expressStripe.js";
 import { getActiveMentoringCirclePurchaseEvent, getMentoringCircleEventOrThrow } from "./mentoringCircleService.js";
 
 // Promo pipeline audit:
@@ -1690,8 +1694,83 @@ async function buildPromoCatalogTargetIndex(db: Database, stripe: Stripe): Promi
     }
   }
 
+  for (const serviceId of EXPRESS_SERVICE_IDS) {
+    try {
+      await addPriceToPromoTargetIndex(
+        stripe,
+        index,
+        expressLivePriceId(serviceId),
+        [buildExpressPromoTarget(serviceId)],
+      );
+    } catch {
+      // Ignore optional catalog gaps.
+    }
+  }
+
   await addShopProductsToPromoTargetIndex(db, stripe, index);
   return index;
+}
+
+export async function quoteExpressPromo(
+  db: Database,
+  input: { code: string; serviceId: ExpressServiceId; amountCents: number },
+): Promise<PromoCodeValidationResponse> {
+  const empty = {
+    estimatedDiscount: null,
+    finalEstimate: null,
+    estimatedDiscountCents: null,
+    finalEstimateCents: null,
+    currency: "CAD" as string | null,
+  };
+  const promo = await getPromoByCode(db, input.code);
+  if (!promo || promo.archived_at || !promo.active) {
+    return { valid: false, message: promo ? "This promo code is no longer active" : "Promo code not found", ...empty };
+  }
+  if (promo.expires_at && promo.expires_at.getTime() <= Date.now()) {
+    return { valid: false, message: "This promo code has expired", ...empty };
+  }
+  if (promo.usage_limit != null && promo.times_used >= promo.usage_limit) {
+    return { valid: false, message: "This promo code has reached its usage limit", ...empty };
+  }
+  const target = buildExpressPromoTarget(input.serviceId);
+  const appliesTo = (promo.applies_to as PromoTarget[] | null) ?? null;
+  if (appliesTo && !appliesTo.includes(target)) {
+    return { valid: false, message: "This code does not apply to this purchase", ...empty };
+  }
+  if (promo.min_amount_cents != null && input.amountCents < promo.min_amount_cents) {
+    return { valid: false, message: "This promo code does not apply to this purchase", ...empty };
+  }
+  const promoCurrency = getPromoCurrency(promo);
+  if (!promoCurrencyMatchesCheckout(promoCurrency, "cad")) {
+    return { valid: false, message: `This promo code is only valid for ${(promoCurrency ?? DEFAULT_PROMO_CURRENCY).toUpperCase()} purchases`, ...empty };
+  }
+
+  let snapshot: StripePromotionSnapshot;
+  try {
+    snapshot = await fetchStripePromotionSnapshot(promo);
+  } catch {
+    throw createHttpError(503, "Unable to verify with Stripe");
+  }
+  if (!snapshot.promotionCode || !isStripeCoupon(snapshot.coupon) || !snapshot.promotionCode.active) {
+    return { valid: false, message: "This promo code is no longer active", ...empty };
+  }
+
+  const discountCents = computePromoDiscountCents(input.amountCents, promo.discount_type, promo.discount_value);
+  const finalCents = Math.max(0, input.amountCents - discountCents);
+  return {
+    valid: true,
+    code: promo.code,
+    promoCodeId: promo.id,
+    stripePromotionCodeId: snapshot.promotionCode.id,
+    message: promo.discount_type === "fixed_amount"
+      ? "Discount applied"
+      : `${promo.discount_value}% discount applied`,
+    estimatedDiscount: centsToAmount(discountCents),
+    finalEstimate: centsToAmount(finalCents),
+    estimatedDiscountCents: discountCents,
+    finalEstimateCents: finalCents,
+    currency: "CAD",
+  };
 }
 
 export async function testPromoCodeAgainstPrice(db: Database, input: {

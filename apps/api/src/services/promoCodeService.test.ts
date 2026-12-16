@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   PROMO_TARGETS,
   PROMO_TARGET_LABELS,
+  buildExpressPromoTarget,
   buildShopPromoTarget,
   formatPromoExpirationPacific,
   normalizePromoBillingScopeForTargets,
@@ -70,6 +71,10 @@ test("buildTargetFromReportTier maps deep dive reports", () => {
 });
 
 test("buildShopPromoTarget maps the six Shop digital products", () => {
+  assert.equal(buildExpressPromoTarget("ask"), PROMO_TARGETS.EXPRESS_ASK);
+  assert.equal(buildExpressPromoTarget("healing"), PROMO_TARGETS.EXPRESS_HEALING);
+  assert.equal(buildExpressPromoTarget("past-life"), PROMO_TARGETS.EXPRESS_PAST_LIFE);
+  assert.equal(PROMO_TARGET_LABELS[PROMO_TARGETS.EXPRESS_HEALING], "Prime Body Healing Express");
   assert.equal(buildShopPromoTarget("remote-source-bed-kit"), PROMO_TARGETS.SHOP_REMOTE_SOURCE_BED_KIT);
   assert.equal(buildShopPromoTarget("digital-safeguard-kit"), PROMO_TARGETS.SHOP_DIGITAL_SAFEGUARD_KIT);
   assert.equal(buildShopPromoTarget("healing-code-cards-source-deck-body-set"), PROMO_TARGETS.SHOP_SOURCE_DECK_BODY_SET);

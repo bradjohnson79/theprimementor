@@ -1,3 +1,5 @@
+import type { ExpressServiceId } from "./expressServices.js";
+
 export const PROMO_TARGETS = {
   QA_SESSION: "qa_session",
   QA_SESSION_30: "qa_session:30",
@@ -25,6 +27,9 @@ export const PROMO_TARGETS = {
   PAST_LIFE_AKASHIC: "past_life_akashic",
   PRIME_BODY_HEALING_LEVEL_1: "prime_body_healing:level_1",
   PRIME_BODY_HEALING_LEVEL_2: "prime_body_healing:level_2",
+  EXPRESS_ASK: "express:ask",
+  EXPRESS_HEALING: "express:healing",
+  EXPRESS_PAST_LIFE: "express:past-life",
   SHOP_REMOTE_SOURCE_BED_KIT: "shop:remote-source-bed-kit",
   SHOP_DIGITAL_SAFEGUARD_KIT: "shop:digital-safeguard-kit",
   SHOP_SOURCE_DECK_BODY_SET: "shop:healing-code-cards-source-deck-body-set",
@@ -64,6 +69,9 @@ export const PROMO_TARGET_LABELS: Record<PromoTarget, string> = {
   [PROMO_TARGETS.PAST_LIFE_AKASHIC]: "Past Life Akashic Reading",
   [PROMO_TARGETS.PRIME_BODY_HEALING_LEVEL_1]: "Prime Body Healing Level 1",
   [PROMO_TARGETS.PRIME_BODY_HEALING_LEVEL_2]: "Prime Body Healing Level 2",
+  [PROMO_TARGETS.EXPRESS_ASK]: "Ask Brad / Adronis",
+  [PROMO_TARGETS.EXPRESS_HEALING]: "Prime Body Healing Express",
+  [PROMO_TARGETS.EXPRESS_PAST_LIFE]: "Past Life Akashic Reading Express",
   [PROMO_TARGETS.SHOP_REMOTE_SOURCE_BED_KIT]: "Remote Source Bed Kit",
   [PROMO_TARGETS.SHOP_DIGITAL_SAFEGUARD_KIT]: "Digital Safeguard Kit",
   [PROMO_TARGETS.SHOP_SOURCE_DECK_BODY_SET]: "Healing Code Cards: Source Deck — Body Set",
@@ -77,6 +85,17 @@ export type PromoBillingScope = typeof PROMO_BILLING_SCOPES[number];
 
 export function isPromoTarget(value: unknown): value is PromoTarget {
   return typeof value === "string" && PROMO_TARGET_VALUES.includes(value as PromoTarget);
+}
+
+export function buildExpressPromoTarget(serviceId: ExpressServiceId): PromoTarget {
+  switch (serviceId) {
+    case "ask":
+      return PROMO_TARGETS.EXPRESS_ASK;
+    case "healing":
+      return PROMO_TARGETS.EXPRESS_HEALING;
+    case "past-life":
+      return PROMO_TARGETS.EXPRESS_PAST_LIFE;
+  }
 }
 
 export function buildShopPromoTarget(slug: string): PromoTarget | null {

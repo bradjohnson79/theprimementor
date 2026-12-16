@@ -104,6 +104,12 @@ const LEGACY_PROMO_TARGETS = new Set<PromoTarget>([
   PROMO_TARGETS.MENTORING_SESSION,
 ]);
 
+const EXPRESS_PROMO_TARGETS = [
+  PROMO_TARGETS.EXPRESS_ASK,
+  PROMO_TARGETS.EXPRESS_HEALING,
+  PROMO_TARGETS.EXPRESS_PAST_LIFE,
+] as const;
+
 function createInitialFormState(): PromoFormState {
   return {
     code: "",
@@ -646,8 +652,33 @@ export default function PromoCodes() {
 
         <div className="mt-6">
           <p className="text-sm font-medium text-white">Applies To</p>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-100/70">Express Services</p>
           <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {EXPRESS_PROMO_TARGETS.map((target) => {
+              const active = form.appliesTo.includes(target);
+              return (
+                <label
+                  key={target}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${
+                    active
+                      ? "border-accent-cyan/60 bg-accent-cyan/10 text-white"
+                      : "border-white/10 bg-white/5 text-white/75 hover:border-white/20"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={active}
+                    onChange={() => toggleTarget(target)}
+                    className="h-4 w-4 rounded border-white/20 bg-transparent"
+                  />
+                  <span>{PROMO_TARGET_LABELS[target]}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {PROMO_TARGET_VALUES
+              .filter((target) => !EXPRESS_PROMO_TARGETS.includes(target as typeof EXPRESS_PROMO_TARGETS[number]))
               .filter((target) => !LEGACY_PROMO_TARGETS.has(target) || form.appliesTo.includes(target))
               .map((target) => {
                 const active = form.appliesTo.includes(target);

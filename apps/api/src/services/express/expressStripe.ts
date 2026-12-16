@@ -55,7 +55,10 @@ export function expressCheckoutSelection(input: Pick<ExpressCheckoutInput, "serv
   };
 }
 
-export async function createExpressCheckoutSession(input: ExpressCheckoutInput) {
+export async function createExpressCheckoutSession(
+  input: ExpressCheckoutInput,
+  promo?: { code: string; promoCodeId: string; stripePromotionCodeId: string } | null,
+) {
   const secret = process.env.STRIPE_SECRET_KEY?.trim();
   if (!secret) throw createHttpError(503, "Stripe is not configured for Express checkout");
 
@@ -78,6 +81,7 @@ export async function createExpressCheckoutSession(input: ExpressCheckoutInput) 
     healingContext: clip(input.healingContext),
     pastLifeInterest: clip(input.pastLifeInterest),
     amountCents: String(amountCents),
+    ...(promo ? { promoCode: promo.code, promoCodeId: promo.promoCodeId } : {}),
   };
 
   return stripe.checkout.sessions.create({
@@ -86,6 +90,7 @@ export async function createExpressCheckoutSession(input: ExpressCheckoutInput) 
     customer_email: input.email.trim(),
     client_reference_id: `express:${service.id}:${quantity}`,
     line_items: lineItems,
+    ...(promo ? { discounts: [{ promotion_code: promo.stripePromotionCodeId }] } : {}),
     metadata,
     payment_intent_data: { metadata },
     success_url: `${frontendUrl}/express/${service.id}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -146,6 +151,7 @@ export async function fulfillPaidExpressCheckout(
   session: {
     id: string;
     created?: number | null;
+    amount_total?: number | null;
     metadata?: Stripe.Metadata | null;
     payment_intent?: string | { id?: string | null } | null;
   },
@@ -174,6 +180,7 @@ export async function fulfillPaidExpressCheckout(
     customerName,
     transcription: metadata.transcription === "yes",
     quantity,
+    amountCents: typeof session.amount_total === "number" ? session.amount_total : undefined,
     paidAt,
     customerEmail,
     adminEmail: resolveAdminExpressEmail(),

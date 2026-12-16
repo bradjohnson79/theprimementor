@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
-import { validateExpressCheckout, type ExpressCheckoutInput } from "@wisdom/utils";
+import { expressAmountCents, isExpressServiceId, validateExpressCheckout, type ExpressCheckoutInput } from "@wisdom/utils";
 import { ok, sendApiError } from "../apiContract.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireAdmin, requireDatabase } from "../routeAssertions.js";
@@ -8,6 +8,7 @@ import { createHttpError } from "../services/booking/errors.js";
 import { reviewExpressDeadlines, planExpressReminderEmails, type ExpressOrderRecord, type NotificationRow } from "../services/express/expressFulfillment.js";
 import { resolveAdminExpressEmail } from "../services/express/expressEmail.js";
 import { createExpressCheckoutSession } from "../services/express/expressStripe.js";
+import { quoteExpressPromo } from "../services/promoCodeService.js";
 
 function assertExpressCron(request: FastifyRequest) {
   const configuredSecrets = [
@@ -30,25 +31,67 @@ function checkoutDisabled() {
   return process.env.EXPRESS_CHECKOUT_ENABLED !== "true";
 }
 
+async function startExpressCheckout(app: FastifyInstance, body: ExpressCheckoutInput & { promoCode?: string }) {
+  const result = validateExpressCheckout(body);
+  if (!result.ok) return { error: result.errors.join(" ") };
+  const promoCode = body.promoCode?.trim();
+  const promo = promoCode
+    ? await quoteExpressPromo(requireDatabase(app.db), {
+      code: promoCode,
+      serviceId: body.serviceId,
+      amountCents: result.amountCents,
+    })
+    : null;
+  if (promo && !promo.valid) return { error: promo.message ?? "This promo code does not apply" };
+  const session = await createExpressCheckoutSession(body, promo?.stripePromotionCodeId && promo.promoCodeId && promo.code
+    ? { code: promo.code, promoCodeId: promo.promoCodeId, stripePromotionCodeId: promo.stripePromotionCodeId }
+    : null);
+  return {
+    data: {
+      amountCents: promo?.finalEstimateCents ?? result.amountCents,
+      currency: "CAD",
+      requiresPayment: true,
+      sessionId: session.id,
+      url: session.url,
+    },
+  };
+}
+
 export async function expressRoutes(app: FastifyInstance) {
+  app.post("/express/promo-quote", async (request, reply) => {
+    const body = request.body as { code?: string; serviceId?: string; transcription?: boolean; quantity?: number };
+    if (!isExpressServiceId(body.serviceId)) return sendApiError(reply, 400, "Choose an Express service.");
+    if (!body.code?.trim()) return sendApiError(reply, 400, "Enter a promo code.");
+    let amountCents: number;
+    try {
+      amountCents = expressAmountCents(body.serviceId, body.transcription === true, body.quantity ?? 1);
+    } catch (error) {
+      return sendApiError(reply, 400, error instanceof Error ? error.message : "Choose a quantity from 1 to 3.");
+    }
+    const quote = await quoteExpressPromo(requireDatabase(app.db), {
+      code: body.code,
+      serviceId: body.serviceId,
+      amountCents,
+    });
+    return ok({ data: quote });
+  });
+
   app.post("/guest/express-checkout", async (request, reply) => {
     if (checkoutDisabled()) {
       return sendApiError(reply, 503, "Express checkout is waiting for the isolated API");
     }
-    const result = validateExpressCheckout(request.body as ExpressCheckoutInput);
-    if (!result.ok) return sendApiError(reply, 400, result.errors.join(" "));
-    const session = await createExpressCheckoutSession(request.body as ExpressCheckoutInput);
-    return ok({ data: { amountCents: result.amountCents, currency: "CAD", requiresPayment: true, sessionId: session.id, url: session.url } });
+    const started = await startExpressCheckout(app, request.body as ExpressCheckoutInput & { promoCode?: string });
+    if ("error" in started) return sendApiError(reply, 400, started.error);
+    return ok({ data: started.data });
   });
 
   app.post("/express/checkout", async (request, reply) => {
     if (checkoutDisabled()) {
       return sendApiError(reply, 503, "Express checkout is waiting for the isolated API");
     }
-    const result = validateExpressCheckout(request.body as ExpressCheckoutInput);
-    if (!result.ok) return sendApiError(reply, 400, result.errors.join(" "));
-    const session = await createExpressCheckoutSession(request.body as ExpressCheckoutInput);
-    return ok({ data: { amountCents: result.amountCents, currency: "CAD", requiresPayment: true, sessionId: session.id, url: session.url } });
+    const started = await startExpressCheckout(app, request.body as ExpressCheckoutInput & { promoCode?: string });
+    if ("error" in started) return sendApiError(reply, 400, started.error);
+    return ok({ data: started.data });
   });
 
   app.get("/admin/express/orders", { preHandler: requireAuth }, async (request) => {

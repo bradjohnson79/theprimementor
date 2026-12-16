@@ -141,6 +141,7 @@ export interface ConfirmExpressOrderInput {
   customerName: string;
   transcription: boolean;
   quantity?: number;
+  amountCents?: number;
   paidAt: Date;
   holidays?: readonly string[];
   customerEmail: string;
@@ -164,7 +165,7 @@ export async function confirmPaidExpressOrder(input: ConfirmExpressOrderInput) {
     serviceId: service.id,
     serviceName: service.name,
     customerName: input.customerName,
-    amountCents: expressAmountCents(service.id, input.transcription, quantity),
+    amountCents: input.amountCents ?? expressAmountCents(service.id, input.transcription, quantity),
     transcription: input.transcription,
     quantity,
     paymentStatus: "paid",
