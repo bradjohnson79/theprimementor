@@ -20,6 +20,7 @@ import {
   deriveSyncStatus,
   promoCurrencyMatchesCheckout,
   sanitizeCreateInput,
+  sanitizeUpdateInput,
   shouldCountPromoUsagePaymentStatus,
   shouldVerifyActivePromo,
   validateBillingScope,
@@ -236,6 +237,28 @@ test("sanitizeCreateInput requires recurring billing for duration months", () =>
     }),
     /durationMonths requires recurring billing scope/i,
   );
+});
+
+test("sanitizeUpdateInput keeps code and discount edits on the same promo", () => {
+  const patch = sanitizeUpdateInput({
+    code: " mentor20 ",
+    discountType: "percentage",
+    discountValue: 25,
+    expiresAt: null,
+    appliesTo: [PROMO_TARGETS.EXPRESS_HEALING],
+    appliesToBilling: null,
+  });
+
+  assert.equal(patch.code, "MENTOR20");
+  assert.equal(patch.discount_type, "percentage");
+  assert.equal(patch.discount_value, 25);
+  assert.equal(patch.discount_currency, null);
+  assert.deepEqual(patch.applies_to, [PROMO_TARGETS.EXPRESS_HEALING]);
+  assert.equal(patch.expires_at, null);
+});
+
+test("sanitizeUpdateInput leaves discount untouched when only active changes", () => {
+  assert.deepEqual(sanitizeUpdateInput({ active: false }), { active: false });
 });
 
 test("sanitizeCreateInput supports fixed amount cents and CAD currency", () => {

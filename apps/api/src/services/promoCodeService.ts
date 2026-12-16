@@ -91,6 +91,10 @@ interface PromoMutationInput {
 }
 
 interface PromoUpdateInput {
+  code?: string;
+  discountType?: PromoDiscountType;
+  discountValue?: number;
+  discountCurrency?: string | null;
   active?: boolean;
   durationMonths?: number | null;
   expiresAt?: string | null;
@@ -1207,8 +1211,29 @@ export async function createPromoCode(db: Database, input: PromoMutationInput, a
   return getPromoCodeDetail(db, created.id);
 }
 
-function sanitizeUpdateInput(input: PromoUpdateInput) {
+export function sanitizeUpdateInput(input: PromoUpdateInput) {
   const patch: Record<string, unknown> = {};
+  if (typeof input.code === "string") {
+    const code = normalizePromoCode(input.code);
+    if (!code) throw createHttpError(400, "code is required");
+    patch.code = code;
+  }
+  if (input.discountType != null || input.discountValue != null) {
+    const discountType = input.discountType ?? "percentage";
+    if (discountType !== "percentage" && discountType !== "fixed_amount") {
+      throw createHttpError(400, "discountType must be percentage or fixed_amount");
+    }
+    if (typeof input.discountValue !== "number" || !Number.isFinite(input.discountValue)) {
+      throw createHttpError(400, "discountValue is required");
+    }
+    patch.discount_type = discountType;
+    patch.discount_value = discountType === "fixed_amount"
+      ? normalizeFixedAmountCents(input.discountValue)
+      : normalizeDiscountValue(input.discountValue);
+    patch.discount_currency = discountType === "fixed_amount"
+      ? normalizeDiscountCurrency(input.discountCurrency ?? null)
+      : null;
+  }
   if (typeof input.active === "boolean") patch.active = input.active;
   if ("durationMonths" in input) patch.discount_duration_months = normalizeDurationMonths(input.durationMonths ?? null);
   if ("expiresAt" in input) patch.expires_at = normalizeExpiresAt(input.expiresAt ?? null);
@@ -1236,11 +1261,80 @@ function sanitizeUpdateInput(input: PromoUpdateInput) {
   return patch;
 }
 
+async function publishPromoToStripe(promo: PromoRow) {
+  const snapshot = await fetchStripePromotionSnapshot(promo);
+  const coupon = isStripeCoupon(snapshot.coupon) ? snapshot.coupon : null;
+  const discount = coupon ? couponMatchesPromoDiscount(coupon, promo) : null;
+  const couponReusable = Boolean(coupon && discount?.discountMatch && discount.discountTypeMatch && discount.currencyMatch && discount.durationMatch);
+  const promotion = snapshot.promotionCode;
+  const promotionReusable = Boolean(
+    couponReusable
+    && promotion
+    && normalizePromoCode(promotion.code) === normalizePromoCode(promo.code)
+    && compareExpiry(promo.expires_at, promotion.expires_at)
+    && compareUsageLimit(promo.usage_limit, promotion.max_redemptions),
+  );
+
+  if (promotionReusable && coupon && promotion) {
+    await syncPromotionMetadataAndActive(promotion, {
+      active: promo.active,
+      code: promo.code,
+      campaign: promo.campaign,
+    });
+    return { stripeCouponId: coupon.id, stripePromotionCodeId: promotion.id };
+  }
+
+  const stripe = getStripe();
+  if (promotion?.active) {
+    await stripe.promotionCodes.update(promotion.id, { active: false });
+  }
+
+  try {
+    if (couponReusable && coupon) {
+      const promotionCode = await stripe.promotionCodes.create(buildStripePromotionCodeCreateParams({
+        couponId: coupon.id,
+        code: promo.code,
+        active: promo.active,
+        expiresAt: promo.expires_at,
+        usageLimit: promo.usage_limit,
+        firstTimeOnly: promo.first_time_only,
+        campaign: promo.campaign,
+      }) as any);
+      return { stripeCouponId: coupon.id, stripePromotionCodeId: promotionCode.id };
+    }
+
+    return await createStripeResources({
+      code: promo.code,
+      discountType: promo.discount_type,
+      discountValue: promo.discount_value,
+      discountCurrency: getPromoCurrency(promo),
+      active: promo.active,
+      expiresAt: promo.expires_at,
+      usageLimit: promo.usage_limit,
+      appliesToBilling: promo.applies_to_billing,
+      durationMonths: promo.discount_duration_months,
+      firstTimeOnly: promo.first_time_only,
+      campaign: promo.campaign,
+    });
+  } catch (error) {
+    if (promotion?.active) {
+      await stripe.promotionCodes.update(promotion.id, { active: true }).catch(() => undefined);
+    }
+    throw error;
+  }
+}
+
 export async function updatePromoCode(db: Database, promoCodeId: string, input: PromoUpdateInput, actorUserId: string) {
   const current = await getPromoById(db, promoCodeId);
   const patch = sanitizeUpdateInput(input);
   if (Object.keys(patch).length === 0) {
     return getPromoCodeDetail(db, promoCodeId);
+  }
+  if (typeof patch.code === "string" && patch.code !== current.code) {
+    const existing = await getPromoByCode(db, patch.code);
+    if (existing && existing.id !== current.id) {
+      throw createHttpError(409, "Promo code already exists");
+    }
   }
 
   await db
@@ -1261,6 +1355,24 @@ export async function updatePromoCode(db: Database, promoCodeId: string, input: 
       newValue,
       changedBy: actorUserId,
     });
+  }
+
+  const updated = await getPromoById(db, promoCodeId);
+  try {
+    const stripeIds = await publishPromoToStripe(updated);
+    if (
+      stripeIds.stripeCouponId !== updated.stripe_coupon_id
+      || stripeIds.stripePromotionCodeId !== updated.stripe_promotion_code_id
+    ) {
+      await db.update(promoCodes).set({
+        stripe_coupon_id: stripeIds.stripeCouponId,
+        stripe_promotion_code_id: stripeIds.stripePromotionCodeId,
+        updated_at: new Date(),
+      }).where(eq(promoCodes.id, promoCodeId));
+    }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Stripe update failed";
+    throw createHttpError(502, `Promo saved, but Stripe could not be updated. ${detail}`);
   }
 
   await verifyPromoCodeWithStripe(db, promoCodeId);

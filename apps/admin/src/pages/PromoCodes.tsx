@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/react";
 import { motion } from "framer-motion";
 import {
@@ -231,6 +231,8 @@ export default function PromoCodes() {
   const [expirationError, setExpirationError] = useState<string | null>(null);
   const [checkingActivePromos, setCheckingActivePromos] = useState(false);
   const [activePromoCheckResult, setActivePromoCheckResult] = useState<ActivePromoCheckResult | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const noticeRef = useRef<HTMLDivElement | null>(null);
 
   const editingPromo = useMemo(
     () => promoCodes.find((promo) => promo.id === editingPromoId) ?? null,
@@ -268,9 +270,25 @@ export default function PromoCodes() {
     void loadPromoCodes();
   }, [loadPromoCodes]);
 
+  useEffect(() => {
+    if (!message && !error) return;
+    noticeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [message, error]);
+
   function resetForm() {
     setForm(createInitialFormState());
     setEditingPromoId(null);
+  }
+
+  function startEditing(promo: PromoCodeSummary) {
+    setEditingPromoId(promo.id);
+    setForm(fromPromoToForm(promo));
+    setMessage(null);
+    setError(null);
+    setExpirationError(null);
+    window.setTimeout(() => {
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
   }
 
   function toggleTarget(target: PromoTarget) {
@@ -326,8 +344,9 @@ export default function PromoCodes() {
         return;
       }
       const appliesToBilling = normalizePromoBillingScopeForTargets(form.appliesToBilling, form.appliesTo);
+      const savedCode = form.code.trim().toUpperCase();
       const payload = {
-        code: form.code,
+        code: savedCode,
         discountType: form.discountType,
         discountValue,
         discountCurrency: form.discountType === "fixed_amount" ? form.discountCurrency : null,
@@ -335,14 +354,14 @@ export default function PromoCodes() {
         expiresAt,
         usageLimit: form.usageLimit ? Number(form.usageLimit) : null,
         appliesTo: form.appliesTo.length > 0 ? form.appliesTo : null,
-        ...(appliesToBilling ? { appliesToBilling } : {}),
+        appliesToBilling,
         minAmountCents: form.minAmountCents ? Number(form.minAmountCents) : null,
         oncePerCustomer: form.oncePerCustomer,
       };
 
       if (editingPromoId) {
         await api.patch(`/admin/promo-codes/${editingPromoId}`, payload, token);
-        setMessage("Promo code updated. Sync status refreshed against Stripe.");
+        setMessage(`${savedCode} updated.`);
       } else {
         await api.post("/admin/promo-codes", payload, token);
         setMessage("Promo code created and synced with Stripe.");
@@ -448,14 +467,18 @@ export default function PromoCodes() {
         </p>
       </div>
 
-      {error ? (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
-          {error}
-        </div>
-      ) : null}
-      {message ? (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
-          {message}
+      {error || message ? (
+        <div ref={noticeRef} className="scroll-mt-6 space-y-6">
+          {error ? (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+              {error}
+            </div>
+          ) : null}
+          {message ? (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+              {message}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -478,13 +501,14 @@ export default function PromoCodes() {
         </Card>
       </div>
 
+      <div ref={editorRef} className="scroll-mt-6">
       <Card>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-white">{editingPromo ? `Edit ${editingPromo.code}` : "Create Promo Code"}</h3>
+            <h3 className="text-lg font-semibold text-white">{editingPromo ? `Edit ${form.code || editingPromo.code}` : "Create Promo Code"}</h3>
             <p className="mt-1 text-sm text-white/55">
               {editingPromo
-                ? "Mutable fields update the app record first. Use Fix Sync when you want Stripe brought back into alignment."
+                ? "Change any field, then save. The update stays on this promo code and is sent to Stripe."
                 : "New promo codes create both the Stripe coupon and promotion code immediately."}
             </p>
           </div>
@@ -506,7 +530,6 @@ export default function PromoCodes() {
               <input
                 value={form.code}
                 onChange={(event) => setForm((current) => ({ ...current, code: event.target.value.toUpperCase() }))}
-                disabled={Boolean(editingPromo)}
                 className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-sm text-white disabled:opacity-60"
                 placeholder="WELCOME20"
               />
@@ -522,7 +545,6 @@ export default function PromoCodes() {
                 step={form.discountType === "fixed_amount" ? "0.01" : "1"}
                 value={form.discountValue}
                 onChange={(event) => setForm((current) => ({ ...current, discountValue: event.target.value }))}
-                disabled={Boolean(editingPromo)}
                 className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-sm text-white disabled:opacity-60"
                 placeholder={form.discountType === "fixed_amount" ? "25.00" : "20"}
               />
@@ -563,7 +585,6 @@ export default function PromoCodes() {
               <select
                 value={form.discountType}
                 onChange={(event) => setForm((current) => ({ ...current, discountType: event.target.value as PromoDiscountType, discountValue: "" }))}
-                disabled={Boolean(editingPromo)}
                 className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-sm text-white disabled:opacity-60"
               >
                 <option value="percentage" className="bg-slate-950">Percentage (%)</option>
@@ -712,7 +733,7 @@ export default function PromoCodes() {
             disabled={submitting}
             className="rounded-xl bg-accent-cyan px-4 py-3 text-sm font-semibold text-navy-deep transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? "Saving..." : editingPromo ? "Save Promo" : "Create Promo"}
+            {submitting ? "Saving..." : editingPromo ? `Save ${form.code || editingPromo.code}` : "Create Promo"}
           </button>
           <button
             type="button"
@@ -723,6 +744,7 @@ export default function PromoCodes() {
           </button>
         </div>
       </Card>
+      </div>
 
       <Card>
         <div>
@@ -831,7 +853,7 @@ export default function PromoCodes() {
               return (
                 <div
                   key={promo.id}
-                  className={`rounded-2xl border p-4 ${lifecycleStyles(promo.lifecycleStatus)}`}
+                  className={`rounded-2xl border p-4 ${lifecycleStyles(promo.lifecycleStatus)} ${editingPromoId === promo.id ? "ring-2 ring-accent-cyan/70" : ""}`}
                 >
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                     <div className="space-y-3">
@@ -881,15 +903,10 @@ export default function PromoCodes() {
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditingPromoId(promo.id);
-                          setForm(fromPromoToForm(promo));
-                          setMessage(null);
-                          setError(null);
-                        }}
+                        onClick={() => startEditing(promo)}
                         className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white/80 transition hover:border-white/30 hover:text-white"
                       >
-                        Edit
+                        {editingPromoId === promo.id ? "Editing" : "Edit"}
                       </button>
                       <button
                         type="button"
