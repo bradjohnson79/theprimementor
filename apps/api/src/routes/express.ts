@@ -42,7 +42,7 @@ async function startExpressCheckout(app: FastifyInstance, body: ExpressCheckoutI
       amountCents: result.amountCents,
     })
     : null;
-  if (promo && !promo.valid) return { error: promo.message ?? "This promo code does not apply" };
+  if (promo && !promo.valid) return { error: promo.message || "This promo code does not apply" };
   const session = await createExpressCheckoutSession(body, promo?.stripePromotionCodeId && promo.promoCodeId && promo.code
     ? { code: promo.code, promoCodeId: promo.promoCodeId, stripePromotionCodeId: promo.stripePromotionCodeId }
     : null);
@@ -81,7 +81,7 @@ export async function expressRoutes(app: FastifyInstance) {
       return sendApiError(reply, 503, "Express checkout is waiting for the isolated API");
     }
     const started = await startExpressCheckout(app, request.body as ExpressCheckoutInput & { promoCode?: string });
-    if ("error" in started) return sendApiError(reply, 400, started.error);
+    if ("error" in started) return sendApiError(reply, 400, started.error || "Express checkout could not start");
     return ok({ data: started.data });
   });
 
@@ -90,7 +90,7 @@ export async function expressRoutes(app: FastifyInstance) {
       return sendApiError(reply, 503, "Express checkout is waiting for the isolated API");
     }
     const started = await startExpressCheckout(app, request.body as ExpressCheckoutInput & { promoCode?: string });
-    if ("error" in started) return sendApiError(reply, 400, started.error);
+    if ("error" in started) return sendApiError(reply, 400, started.error || "Express checkout could not start");
     return ok({ data: started.data });
   });
 
