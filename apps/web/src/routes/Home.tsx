@@ -8,6 +8,7 @@ import {
   type ReportProductKey,
 } from "@wisdom/utils";
 import HeroSection from "../components/hero/HeroSection";
+import PrimeAlchemyTourHomeBanner from "../components/home/PrimeAlchemyTourHomeBanner";
 import HigherSelfIntensiveHomeSection from "../components/webinars/HigherSelfIntensiveHomeSection";
 import HomeServicesWidget from "../components/home/HomeServicesWidget";
 import HomeFaq, { HOME_FAQS } from "../components/home/HomeFaq";
@@ -423,6 +424,7 @@ export default function Home() {
   return (
     <div className="home-front-page relative text-white">
       <HeroSection />
+      <PrimeAlchemyTourHomeBanner />
       <HigherSelfIntensiveHomeSection />
       <HomeServicesWidget />
       <OnDemandWebinarsHomeWidget />
