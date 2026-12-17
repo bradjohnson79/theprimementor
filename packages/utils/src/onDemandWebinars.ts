@@ -1,4 +1,9 @@
 import {
+  HIGHER_SELF_INTENSIVE_EVENT_ID,
+  HIGHER_SELF_INTENSIVE_FEATURE_BULLETS,
+  HIGHER_SELF_INTENSIVE_POSTER_PATH,
+  HIGHER_SELF_INTENSIVE_PRESENTER,
+  HIGHER_SELF_INTENSIVE_TITLE,
   PRIME_ALCHEMY_WEBINAR_EVENT_ID,
   PRIME_ALCHEMY_WEBINAR_FEATURE_BULLETS,
   PRIME_ALCHEMY_WEBINAR_LANDSCAPE_POSTER_PATH,
@@ -9,6 +14,39 @@ import {
   STAR_FAMILY_WEBINAR_PRESENTER,
   STAR_FAMILY_WEBINAR_TITLE,
 } from "./webinarEvents.js";
+
+export const HIGHER_SELF_ON_DEMAND_WEBINAR_ID = "adronis-higher-self-intensive-on-demand";
+export const HIGHER_SELF_ON_DEMAND_WEBINAR_TITLE = HIGHER_SELF_INTENSIVE_TITLE;
+export const HIGHER_SELF_ON_DEMAND_PRICE_CENTS = 999;
+export const HIGHER_SELF_ON_DEMAND_CURRENCY = "CAD";
+export const HIGHER_SELF_ON_DEMAND_LIVE_STRIPE_PRICE_ID = "price_1UniCOAd5V3LaCqjqGSj6bPY";
+export const HIGHER_SELF_ON_DEMAND_PLAYBACK_ID = "AP7GzAWvbZ3oREmRjK025bzXo8JP9KHfwN4W6DbJ4MII";
+export const HIGHER_SELF_ON_DEMAND_DURATION_SECONDS = 9813;
+export const HIGHER_SELF_ON_DEMAND_MUX_ASSET_ID = "bQ7wAbaUOoF7D7oeKyxgGmirwHLUQ694gKoVyiS02OHk";
+export const HIGHER_SELF_ON_DEMAND_POSTER_PATH = HIGHER_SELF_INTENSIVE_POSTER_PATH;
+export const HIGHER_SELF_ON_DEMAND_LANDSCAPE_POSTER_PATH = HIGHER_SELF_INTENSIVE_POSTER_PATH;
+export const HIGHER_SELF_ON_DEMAND_POSTER_ALT =
+  "Adronis: The Higher Self Intensive on-demand webinar with Brad Johnson and Adronis. Available now for $9.99.";
+export const HIGHER_SELF_ON_DEMAND_CHECKOUT_PATH = "/webinars/adronis-higher-self-intensive/on-demand";
+export const HIGHER_SELF_ON_DEMAND_THANK_YOU_PATH = "/webinars/adronis-higher-self-intensive/on-demand/thank-you";
+export const HIGHER_SELF_ON_DEMAND_PLAYER_PATH = `/dashboard/webinars/${HIGHER_SELF_ON_DEMAND_WEBINAR_ID}`;
+export const HIGHER_SELF_ON_DEMAND_AUTOCHECKOUT_PATH = `${HIGHER_SELF_ON_DEMAND_CHECKOUT_PATH}?autocheckout=1`;
+export const HIGHER_SELF_ON_DEMAND_PRESENTER = HIGHER_SELF_INTENSIVE_PRESENTER;
+export const HIGHER_SELF_ON_DEMAND_TEST_PRICE_ENV_KEY = "STRIPE_PRICE_HIGHER_SELF_ON_DEMAND";
+export const HIGHER_SELF_ON_DEMAND_LIVE_PRICE_ENV_KEY = "STRIPE_LIVE_PRICE_HIGHER_SELF_ON_DEMAND";
+export const HIGHER_SELF_ON_DEMAND_INCLUDED_EVENT_ID = HIGHER_SELF_INTENSIVE_EVENT_ID;
+
+export const HIGHER_SELF_ON_DEMAND_DESCRIPTION = [
+  "Watch the recorded Adronis: The Higher Self Intensive with Brad Johnson and Adronis.",
+  "Adronis teaches how to connect with the Higher Self and how to invite signs, reflections, and synchronicities as confirmation of that contact, including a guided practice for a physical confirmation.",
+].join(" ");
+
+export const HIGHER_SELF_ON_DEMAND_PLAYER_SUMMARY = HIGHER_SELF_ON_DEMAND_DESCRIPTION;
+
+export const HIGHER_SELF_ON_DEMAND_FEATURE_BULLETS = [
+  ...HIGHER_SELF_INTENSIVE_FEATURE_BULLETS.filter((bullet) => !bullet.startsWith("Live on Zoom") && !bullet.startsWith("Sunday,")),
+  "The full recorded Higher Self Intensive with Brad Johnson and Adronis",
+] as const;
 
 export const PRIME_ALCHEMY_ON_DEMAND_WEBINAR_ID = "prime-alchemy-teachings-on-demand";
 export const PRIME_ALCHEMY_ON_DEMAND_WEBINAR_TITLE = PRIME_ALCHEMY_WEBINAR_TITLE;
@@ -162,6 +200,32 @@ export interface OnDemandWebinarMediaReadiness {
 }
 
 export const ON_DEMAND_WEBINARS: readonly OnDemandWebinarCatalogEntry[] = [
+  {
+    webinarId: HIGHER_SELF_ON_DEMAND_WEBINAR_ID,
+    title: HIGHER_SELF_ON_DEMAND_WEBINAR_TITLE,
+    presenter: HIGHER_SELF_ON_DEMAND_PRESENTER,
+    kind: ADRONIS_ON_DEMAND_WEBINAR_KIND,
+    description: HIGHER_SELF_ON_DEMAND_DESCRIPTION,
+    homeSummary: HIGHER_SELF_ON_DEMAND_DESCRIPTION,
+    playerSummary: HIGHER_SELF_ON_DEMAND_PLAYER_SUMMARY,
+    featureBullets: [...HIGHER_SELF_ON_DEMAND_FEATURE_BULLETS],
+    priceCents: HIGHER_SELF_ON_DEMAND_PRICE_CENTS,
+    currency: HIGHER_SELF_ON_DEMAND_CURRENCY,
+    liveStripePriceId: HIGHER_SELF_ON_DEMAND_LIVE_STRIPE_PRICE_ID,
+    testStripePriceEnvKey: HIGHER_SELF_ON_DEMAND_TEST_PRICE_ENV_KEY,
+    liveStripePriceEnvKey: HIGHER_SELF_ON_DEMAND_LIVE_PRICE_ENV_KEY,
+    playbackId: HIGHER_SELF_ON_DEMAND_PLAYBACK_ID,
+    durationSeconds: HIGHER_SELF_ON_DEMAND_DURATION_SECONDS,
+    posterPath: HIGHER_SELF_ON_DEMAND_POSTER_PATH,
+    landscapePosterPath: HIGHER_SELF_ON_DEMAND_LANDSCAPE_POSTER_PATH,
+    posterAlt: HIGHER_SELF_ON_DEMAND_POSTER_ALT,
+    checkoutPath: HIGHER_SELF_ON_DEMAND_CHECKOUT_PATH,
+    thankYouPath: HIGHER_SELF_ON_DEMAND_THANK_YOU_PATH,
+    playerPath: HIGHER_SELF_ON_DEMAND_PLAYER_PATH,
+    autocheckoutPath: HIGHER_SELF_ON_DEMAND_AUTOCHECKOUT_PATH,
+    includedWithEventId: HIGHER_SELF_ON_DEMAND_INCLUDED_EVENT_ID,
+    published: true,
+  },
   {
     webinarId: PRIME_ALCHEMY_ON_DEMAND_WEBINAR_ID,
     title: PRIME_ALCHEMY_ON_DEMAND_WEBINAR_TITLE,

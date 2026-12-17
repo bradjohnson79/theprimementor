@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
-import { PRIME_ALCHEMY_ON_DEMAND_WEBINAR_ID, STAR_FAMILY_ON_DEMAND_WEBINAR_ID } from "@wisdom/utils";
+import { HIGHER_SELF_ON_DEMAND_WEBINAR_ID, PRIME_ALCHEMY_ON_DEMAND_WEBINAR_ID, STAR_FAMILY_ON_DEMAND_WEBINAR_ID } from "@wisdom/utils";
 import { initGoogleAdsGlobalSiteTag } from "./lib/googleAdsTag";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { installAnalyticsScript, trackPageview } from "./lib/analytics";
@@ -173,6 +173,8 @@ export default function App() {
             <Route path={PRIME_BODY_HEALING_LANDING_PATH} element={<PrimeBodyHealingPage />} />
             <Route path={EMAIL_SESSION_LANDING_PATH} element={<OfflineSessionPage product="email" />} />
             <Route path={PAST_LIFE_AKASHIC_LANDING_PATH} element={<OfflineSessionPage product="pastLife" />} />
+            <Route path="/webinars/adronis-higher-self-intensive/on-demand" element={<OnDemandWebinarCheckout webinarId={HIGHER_SELF_ON_DEMAND_WEBINAR_ID} />} />
+            <Route path="/webinars/adronis-higher-self-intensive/on-demand/thank-you" element={<OnDemandWebinarThankYou webinarId={HIGHER_SELF_ON_DEMAND_WEBINAR_ID} />} />
             <Route path="/webinars/adronis-higher-self-intensive" element={<HigherSelfIntensiveCheckout />} />
             <Route path="/webinars/adronis-higher-self-intensive/thank-you" element={<HigherSelfIntensiveThankYou />} />
             <Route path="/webinars/adronis-star-initiation" element={<StarInitiationWebinarCheckout />} />

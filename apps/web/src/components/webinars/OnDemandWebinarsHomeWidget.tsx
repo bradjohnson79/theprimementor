@@ -141,7 +141,7 @@ export default function OnDemandWebinarsHomeWidget() {
             On demand
           </h2>
           <p className="text-sm leading-7 text-white/68 sm:text-base">
-            Watch recorded webinars anytime in Dashboard → Webinars. Mentoring Circle: Prime Alchemy Teachings is available now for $9.99 CAD.
+            Watch recorded webinars anytime in Dashboard → Webinars. Adronis: The Higher Self Intensive is available now for $9.99 CAD.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export default function OnDemandWebinarsHomeWidget() {
                     alt={catalog.posterAlt}
                     width={1672}
                     height={941}
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-contain object-center"
                     loading="eager"
                     decoding="async"
                   />
