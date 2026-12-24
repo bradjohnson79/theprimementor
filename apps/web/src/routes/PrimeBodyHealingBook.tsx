@@ -32,7 +32,7 @@ function normalizeText(value: string) {
 export default function PrimeBodyHealingBook() {
   usePageMeta({
     title: "Prime Body Healing Intake | The Prime Mentor",
-    description: "Book your Prime Body Healing Level 1 or Level 2 session: choose a format, share your areas of focus, and complete your intake form.",
+    description: "Complete your Prime Body Healing intake. Level 1 can be live or a pre-recorded MP3. Level 2 is offline only and is delivered as an MP3 and PDF report.",
     canonical: pageCanonical(PRIME_BODY_HEALING_BOOKING_PATH),
     ogImage: DEFAULT_OG_IMAGE,
   });

@@ -68,7 +68,7 @@ test.describe("Prime Body Healing landing", () => {
     const widget = page.locator("#services");
     await expect(widget.getByRole("heading", { name: "Premium & Express Services" })).toBeVisible();
     await widget.getByRole("button", { name: "Prime Body Healing Level 2", exact: true }).click();
-    await widget.getByRole("button", { name: "Book Prime Body Healing Level 2 — $179 CAD" }).click();
+    await widget.getByRole("button", { name: "Order Prime Body Healing Level 2 — $179 CAD" }).click();
     await expect(page.getByRole("heading", { name: "Continue as guest" })).toBeVisible();
     await expect(page.getByText("Prime Body Healing Level 2")).toBeVisible();
   });

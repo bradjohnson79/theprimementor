@@ -44,8 +44,8 @@ const PREMIUM_ITEMS: Array<{ id: PremiumId; label: string; title: string; descri
     id: "level2",
     label: "Prime Body Healing Level 2",
     title: "Prime Body Healing Level 2",
-    description: "Experience an advanced energetic healing session focused on deeper physical, emotional, mental, and causal alignment. Includes a comprehensive energetic assessment, clearing work, and personalized guidance intended to support inner balance and well-being.",
-    meta: "Format: Live Session | Zoom or Phone",
+    description: "Brad performs an offline energetic scan and healing across physical, emotional, mental, and causal levels. You receive a personalized MP3 and a PDF scan report. There is no live appointment.",
+    meta: "Format: Offline | MP3 and PDF report | No live appointment",
   },
 ];
 
@@ -229,7 +229,7 @@ function Level2Checkout() {
         endpoint="/guest/bookings"
         extraBody={{ bookingTypeId: "prime-body-healing-level-2", deferIntake: true }}
         itemLabel="Prime Body Healing Level 2"
-        label="Book Prime Body Healing Level 2 — $179 CAD"
+        label="Order Prime Body Healing Level 2 — $179 CAD"
         className={BUTTON_CLASS}
       />
     </div>
