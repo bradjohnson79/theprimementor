@@ -10,17 +10,57 @@ export function sanitizeInternalRedirect(value: string | null | undefined, fallb
   return raw;
 }
 
+export function clerkAuthSwitchUrl(path: "/sign-in" | "/sign-up", redirectUrl: string): string {
+  if (!redirectUrl || redirectUrl === "/") {
+    return path;
+  }
+  return `${path}?redirect_url=${encodeURIComponent(redirectUrl)}`;
+}
+
+function isClerkAuthContinuation(pathname: string): boolean {
+  return /^\/sign-(in|up)\/.+/.test(pathname);
+}
+
+export function resolveClerkRedirect(input: {
+  pathname: string;
+  search: string;
+  stored: string | null;
+  fallback?: string;
+}): { redirect: string; stored: string | null } {
+  const fallback = input.fallback ?? "/";
+  const params = new URLSearchParams(input.search.startsWith("?") ? input.search.slice(1) : input.search);
+  const queryRedirect = params.get("redirect_url");
+  const sanitizedQuery = sanitizeInternalRedirect(queryRedirect, fallback);
+
+  if (queryRedirect?.trim() && sanitizedQuery !== "/") {
+    return { redirect: sanitizedQuery, stored: sanitizedQuery };
+  }
+
+  if (isClerkAuthContinuation(input.pathname)) {
+    return {
+      redirect: sanitizeInternalRedirect(input.stored, fallback),
+      stored: input.stored,
+    };
+  }
+
+  return { redirect: fallback, stored: null };
+}
+
 export function useFrozenClerkRedirect() {
   const [redirectUrl] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    const redirect = sanitizeInternalRedirect(params.get("redirect_url"));
+    const resolved = resolveClerkRedirect({
+      pathname: window.location.pathname,
+      search: window.location.search,
+      stored: sessionStorage.getItem(REDIRECT_STORAGE_KEY),
+    });
 
-    if (params.get("redirect_url")?.trim() && redirect !== "/") {
-      sessionStorage.setItem(REDIRECT_STORAGE_KEY, redirect);
-      return redirect;
+    if (resolved.stored) {
+      sessionStorage.setItem(REDIRECT_STORAGE_KEY, resolved.stored);
+    } else {
+      sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
     }
 
-    return sanitizeInternalRedirect(sessionStorage.getItem(REDIRECT_STORAGE_KEY), "/");
+    return resolved.redirect;
   });
 
   return redirectUrl;

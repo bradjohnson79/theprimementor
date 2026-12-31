@@ -43,6 +43,7 @@ import { REGENERATION_OFFER_ROUTE, formatRegenerationOfferPrice } from "../lib/r
 import { PURCHASE_REASSURANCE } from "../lib/purchaseReassurance";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { HOME_META } from "../lib/siteMeta";
+import { TTT_COURSE_ROUTE } from "../lib/courses.config";
 import { FACEBOOK_URL, INSTAGRAM_URL, THREADS_URL, YOUTUBE_URL } from "../lib/socialLinks";
 import { FacebookIcon, InstagramIcon, ThreadsIcon, YouTubeIcon } from "../components/public/SocialIcons";
 import { ContactPublicContent } from "./ContactPublic";
@@ -536,7 +537,7 @@ export default function Home() {
           <SectionContentBlock
             label="Courses"
             title="Begin Your Transformation — Free Access"
-            description="Create your free Prime Mentor account and unlock the Trauma Transcendence Technique — a powerful 10-day e-course designed to help you release, realign, and rise into a new state of being."
+            description="Enter the Trauma Transcendence Technique — a powerful 10-day e-course designed to help you release, realign, and rise into a new state of being. Sign in or create a free account to begin."
           >
             <div className="space-y-5">
               <div>
@@ -555,20 +556,20 @@ export default function Home() {
                   This is your starting point. Your gateway into clarity, expansion, and true internal freedom.
                 </p>
                 <p className="max-w-2xl text-sm leading-7 text-white/68 sm:text-base">
-                  Create your free account and step into your next level.
+                  Open the course from your free dashboard and step into your next level.
                 </p>
               </div>
 
               <div className="pt-1">
                 <Link
-                  to="/sign-up"
-                  onClick={() => trackCtaClick("create_free_account", "home_courses", {
-                    href: "/sign-up",
+                  to={TTT_COURSE_ROUTE}
+                  onClick={() => trackCtaClick("enter_ttt_course", "home_courses", {
+                    href: TTT_COURSE_ROUTE,
                     title: "Trauma Transcendence Technique",
                   })}
                   className="inline-flex items-center justify-center rounded-xl bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
                 >
-                  Create Your Free Account
+                  Enter the Free Course
                 </Link>
               </div>
             </div>

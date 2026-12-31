@@ -220,9 +220,12 @@ export default function App() {
               <Route path="/dashboard/webinars" element={<DashboardWebinars />} />
               <Route path="/dashboard/webinars/:webinarId" element={<OnDemandWebinarPlayer />} />
               <Route path="/dashboard/courses" element={<Courses />} />
+              <Route path="/courses" element={<Navigate to="/dashboard/courses" replace />} />
               <Route path="/dashboard/courses/resonant-dowsing" element={<CourseResonantDowsing />} />
               <Route path={TTT_COURSE_ROUTE} element={<CourseTTT />} />
+              <Route path="/courses/ttt" element={<Navigate to={TTT_COURSE_ROUTE} replace />} />
               <Route path="/dashboard/courses/ttt" element={<CourseTTT />} />
+              <Route path="/dashboard/courses/trauma-transcendence" element={<Navigate to={TTT_COURSE_ROUTE} replace />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/member/contact" element={<Contact />} />
             </Route>

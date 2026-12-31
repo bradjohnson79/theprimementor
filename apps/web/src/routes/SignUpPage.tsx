@@ -1,6 +1,6 @@
 import { SignUp } from "@clerk/react";
 import { clerkAuthAppearance } from "../lib/authFormStyles";
-import { useFrozenClerkRedirect } from "../lib/clerkRedirect";
+import { clerkAuthSwitchUrl, useFrozenClerkRedirect } from "../lib/clerkRedirect";
 
 export default function SignUpPage() {
   const redirectUrl = useFrozenClerkRedirect();
@@ -19,7 +19,7 @@ export default function SignUpPage() {
           routing="path"
           path="/sign-up"
           fallbackRedirectUrl={redirectUrl}
-          signInUrl="/sign-in"
+          signInUrl={clerkAuthSwitchUrl("/sign-in", redirectUrl)}
           appearance={clerkAuthAppearance}
         />
       </div>

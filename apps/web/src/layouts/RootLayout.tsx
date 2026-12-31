@@ -15,6 +15,7 @@ import {
   STAR_INITIATION_LANDING_PATH,
 } from "../lib/sessionLandingPaths";
 import { isReportsMarketingPath } from "../lib/reportMarketingPaths";
+import { TTT_COURSE_ROUTE } from "../lib/courses.config";
 import { api } from "../lib/api";
 import { unwrapShopProducts } from "../lib/shop";
 
@@ -101,6 +102,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Links",
     href: "/#links",
     items: [
+      { label: "Trauma Transcendence Technique Course", href: TTT_COURSE_ROUTE },
       { label: "Trauma Transcendence Technique Book", href: "https://a.co/d/0962vuVE", external: true },
       { label: "RAYD8", href: "https://www.rayd8app.com", external: true },
       { label: "AetherX", href: "https://www.aetherx.co", external: true },
