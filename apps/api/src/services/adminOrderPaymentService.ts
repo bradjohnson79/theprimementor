@@ -7,6 +7,7 @@ import {
   type PaymentEntityType,
 } from "./payments/paymentsService.js";
 import { getAdminOrderById, parseOrderId, type AdminOrderType } from "./ordersService.js";
+import { resolveOrderProductLabel } from "./notifications/orderProductLabel.js";
 
 function orderTypeToPaymentEntity(type: AdminOrderType): PaymentEntityType | null {
   if (
@@ -22,16 +23,30 @@ function orderTypeToPaymentEntity(type: AdminOrderType): PaymentEntityType | nul
 }
 
 function getManualPaymentProductLabel(order: Awaited<ReturnType<typeof getAdminOrderById>>) {
-  if (order.type === "subscription") {
-    return order.metadata.plan_name ?? "subscription";
-  }
-  if (order.type === "mentor_training") {
-    return order.metadata.training_package ?? "mentor training";
-  }
-  if (order.type === "session") {
-    return order.metadata.event_name ?? order.metadata.session_type ?? "session";
-  }
-  return order.type;
+  return resolveOrderProductLabel({
+    product: order.metadata.report_type
+      ?? order.metadata.training_package
+      ?? order.metadata.plan_name
+      ?? order.metadata.event_name
+      ?? order.metadata.session_type
+      ?? order.type,
+    entityType: order.type,
+    reportType: order.metadata.report_type_id,
+    bookingTypeName: order.metadata.session_type,
+    durationMinutes: order.metadata.session_duration_minutes,
+    sessionType: order.metadata.session_type_id,
+    eventTitle: order.metadata.event_name,
+    metadata: {
+      product_name: order.metadata.report_type
+        ?? order.metadata.training_package
+        ?? order.metadata.plan_name
+        ?? order.metadata.event_name
+        ?? order.metadata.session_type,
+      report_type: order.metadata.report_type_id,
+      duration_minutes: order.metadata.session_duration_minutes,
+      session_type: order.metadata.session_type_id,
+    },
+  });
 }
 
 /**

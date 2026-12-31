@@ -9,6 +9,7 @@ import {
   sendBookingConfirmedNotification,
   sendBookingCreatedNotification,
 } from "./notificationService.js";
+import { formatBookingOrderLabel } from "../notifications/orderProductLabel.js";
 import {
   createPaymentRecordForBooking,
   createPaymentRecordForEntity,
@@ -1610,7 +1611,7 @@ export async function createBooking(db: Database, input: CreateBookingInput): Pr
   void sendAdminNewBookingNotification(db, {
     bookingId: summary.id,
     userId: summary.userId,
-    bookingType: summary.bookingTypeName,
+    bookingType: formatBookingOrderLabel(summary.bookingTypeName, summary.durationMinutes, summary.sessionType),
     timezone: summary.timezone,
     fullName: summary.fullName,
     email: summary.email ?? summary.userEmail ?? null,
@@ -2298,7 +2299,7 @@ export async function completeDeferredBookingIntake(
   void sendAdminNewBookingNotification(db, {
     bookingId: summary.id,
     userId: summary.userId,
-    bookingType: summary.bookingTypeName,
+    bookingType: formatBookingOrderLabel(summary.bookingTypeName, summary.durationMinutes, summary.sessionType),
     timezone: summary.timezone,
     fullName: summary.fullName,
     email: summary.email ?? summary.userEmail ?? null,

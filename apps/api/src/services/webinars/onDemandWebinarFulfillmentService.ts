@@ -379,6 +379,30 @@ export async function fulfillOnDemandWebinarPurchase(
     });
   }
 
+  if (!persisted.duplicatePayment) {
+    const contact = await resolveUserContact(db, persisted.userId);
+    try {
+      await sendNotification(db, {
+        event: "admin.payment.received",
+        payload: {
+          entityId: persisted.entitlementId,
+          paymentId: persisted.paymentId,
+          amount: persisted.amountCents,
+          currency: persisted.currency,
+          product: `${persisted.title} (On Demand)`,
+          userEmail: contact.email,
+        },
+      });
+    } catch (error) {
+      logger.error("on_demand_webinar_admin_notification_failed", {
+        entitlementId: persisted.entitlementId,
+        userId: persisted.userId,
+        webinarId: persisted.webinarId,
+        error: error instanceof Error ? error.message : error,
+      });
+    }
+  }
+
   return {
     entitlementId: persisted.entitlementId,
     paymentId: persisted.paymentId,

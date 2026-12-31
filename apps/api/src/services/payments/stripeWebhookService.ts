@@ -70,6 +70,7 @@ import {
 } from "../regenerationSubscriptionService.js";
 import { handleRegenerationOfferCheckoutSessionCompleted, handleRegenerationOfferInvoicePaid } from "../regenerationOfferService.js";
 import { fulfillOnDemandWebinarPurchase } from "../webinars/onDemandWebinarFulfillmentService.js";
+import { resolvePaidOrderProductLabel } from "../notifications/orderProductLabel.js";
 import {
   reconcileCanceledPaymentIntent,
   reconcileChargeDispute,
@@ -1934,7 +1935,12 @@ async function handleCheckoutSessionCompleted(
       paymentId: paidPayment.id,
       amount: paidPayment.amount_cents,
       currency: paidPayment.currency,
-      product: "subscription",
+      product: await resolvePaidOrderProductLabel(db as Database, {
+        product: "subscription",
+        entityType: "subscription",
+        entityId: entity.entityId,
+        metadata: nextMetadata,
+      }),
       orderId: entity.entityId,
     });
     return;
@@ -1947,7 +1953,13 @@ async function handleCheckoutSessionCompleted(
     paymentId: paidPayment.id,
     amount: paidPayment.amount_cents,
     currency: paidPayment.currency,
-    product: entity.entityType,
+    product: await resolvePaidOrderProductLabel(db as Database, {
+      product: entity.entityType,
+      entityType: entity.entityType,
+      entityId: entity.entityId,
+      bookingId,
+      metadata: nextMetadata,
+    }),
     orderId: autoExecutionOrderId,
   });
 
@@ -2261,7 +2273,12 @@ async function tryHandleReportRecoveryInvoicePaid(
     paymentId: paidPayment.id,
     amount: paidPayment.amount_cents,
     currency: paidPayment.currency,
-    product: "report",
+    product: await resolvePaidOrderProductLabel(db as Database, {
+      product: "report",
+      entityType: "report",
+      entityId: reportId,
+      metadata: nextMetadata,
+    }),
     orderId: `report_${reportId}`,
   });
 
@@ -2557,7 +2574,12 @@ async function handleReportPaymentIntentSucceeded(
     paymentId: paidPayment.id,
     amount: paidPayment.amount_cents,
     currency: paidPayment.currency,
-    product: "report",
+    product: await resolvePaidOrderProductLabel(db as Database, {
+      product: "report",
+      entityType: "report",
+      entityId: reportId,
+      metadata: nextMetadata,
+    }),
     orderId: `report_${reportId}`,
   });
 

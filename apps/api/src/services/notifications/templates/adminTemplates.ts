@@ -32,7 +32,7 @@ export function renderAdminPaymentReceivedTemplate(
           "Payment details",
           renderKeyValueTable([
             { label: "Product", value: product },
-            { label: "Amount", value: money(payload.amount, payload.currency) },
+            { label: "Amount", value: money(typeof payload.amount === "number" ? Number((payload.amount / 100).toFixed(2)) : payload.amount, payload.currency) },
             { label: "Customer", value: text(payload.userEmail, "Unavailable") },
             { label: "Payment reference", value: text(payload.paymentId, "Unavailable") },
           ]),
